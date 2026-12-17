@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>118巷午餐生存戰</title>
+<meta name="description" content="社區組織與社區發展 第二組期末實作：用 2 分鐘體驗 118 巷的午餐尖峰，以及社群資源能改變什麼。">
+<meta name="theme-color" content="#FBF0C9">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FBF0C9; --paper:#FFFBEC; --card:#FFFFFF; --ink:#2F2A1C; --muted:#6E6650;
+  --olive:#7A6A1C; --olive-2:#A08C34; --olive-soft:#EFE3B0; --line:#E6D9A6;
+  --red:#C8463D; --green:#4F7A3A; --note:#FFE680;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;-webkit-text-size-adjust:100%}
+body{min-height:100vh;min-height:100dvh}
+button{font:inherit;color:inherit}
+#app{max-width:480px;margin:0 auto;padding:0 16px 32px;min-height:100dvh;display:flex;flex-direction:column}
+
+/* top bar */
+.top{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 0 10px;margin-bottom:6px}
+.top-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.badge{font-size:13px;font-weight:700;color:var(--olive);background:var(--olive-soft);border-radius:999px;padding:5px 11px;white-space:nowrap}
+.clock{font-variant-numeric:tabular-nums;font-weight:900;font-size:22px;letter-spacing:.5px}
+.clock small{font-size:12px;font-weight:500;color:var(--muted);margin-left:4px;letter-spacing:0}
+.bar{height:8px;border-radius:99px;background:#fff;border:1px solid var(--line);margin-top:9px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--olive-2);border-radius:99px;transition:width .6s ease,background .3s}
+.bar i.warn{background:var(--red)}
+
+/* screens */
+.screen{animation:in .35s ease both;flex:1;display:flex;flex-direction:column}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+h1{font-size:40px;line-height:1.15;font-weight:900;margin:8px 0 14px;color:var(--olive)}
+h2{font-size:22px;line-height:1.4;font-weight:900;margin:6px 0 10px}
+p{font-size:16px;line-height:1.7;margin:0 0 12px}
+.kicker{font-size:13px;font-weight:700;color:var(--olive-2);letter-spacing:.5px;margin-top:28px}
+.lead{font-size:17px}
+.muted{color:var(--muted)}
+.stat{display:flex;gap:10px;align-items:center;background:var(--paper);border:1px dashed var(--olive-2);border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.5;margin:4px 0 14px}
+.stat b{font-size:22px;color:var(--red);font-weight:900;white-space:nowrap}
+.quote{border-left:4px solid var(--olive-2);padding:4px 0 4px 12px;color:var(--muted);font-size:15px;line-height:1.6;margin:0 0 14px}
+.msg{background:#fff;border-radius:12px;padding:10px 12px;font-size:15px;line-height:1.6;margin-bottom:12px;border:1px solid var(--line)}
+
+/* buttons */
+.primary{display:block;width:100%;border:0;border-radius:14px;background:var(--olive);color:#fff;font-weight:700;font-size:18px;padding:16px;margin-top:auto;cursor:pointer;box-shadow:0 3px 0 #5a4e12}
+.primary:active{transform:translateY(2px);box-shadow:0 1px 0 #5a4e12}
+.ghost{display:block;width:100%;border:1px solid var(--line);background:transparent;border-radius:14px;padding:13px;font-size:15px;margin-top:10px;cursor:pointer;color:var(--muted)}
+.choice{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:14px 16px;margin-bottom:10px;cursor:pointer;font-size:16px;line-height:1.5;box-shadow:0 2px 0 var(--line)}
+.choice:active{transform:translateY(1px)}
+.choice .sub{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+
+/* shop cards */
+.shops{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.shop{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:12px;text-align:left;cursor:pointer;box-shadow:0 2px 0 var(--line);min-height:104px;display:flex;flex-direction:column}
+.shop .em{font-size:30px;line-height:1}
+.shop .nm{font-weight:900;font-size:16px;margin:6px 0 4px}
+.shop .q{font-size:13px;color:var(--muted)}
+.shop .q b{color:var(--ink)}
+.shops.info{grid-template-columns:1fr}
+.shops.info .shop{min-height:0;display:grid;grid-template-columns:40px 1fr auto;column-gap:10px;align-items:center}
+.shops.info .em{grid-row:span 3}
+.shops.info .nm{margin:0}
+.shops.info .line{font-size:12.5px;color:var(--muted);line-height:1.5}
+.shops.info .wait{grid-row:1 / span 3;grid-column:3;text-align:right;font-size:12px;color:var(--muted)}
+.shops.info .wait b{display:block;font-size:22px;color:var(--ink);font-weight:900}
+.lv{display:inline-block;padding:0 7px;border-radius:99px;font-weight:700;font-size:12px}
+.lv0,.lv1{background:#E3EED6;color:var(--green)}.lv2{background:#FBE7B5;color:#8A6200}.lv3{background:#F6D3CF;color:var(--red)}
+
+/* tools */
+.tools{display:flex;flex-direction:column;gap:10px;margin:4px 0 16px}
+.tool{display:flex;gap:12px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;opacity:0;animation:pop .45s ease forwards}
+.tool .ic{font-size:26px;line-height:1.2}
+.tool b{display:block;font-size:16px}
+.tool span{font-size:14px;color:var(--muted);line-height:1.55}
+@keyframes pop{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
+
+/* results */
+.big{font-size:52px;font-weight:900;line-height:1.05;color:var(--olive);margin:10px 0 4px}
+.big.bad{color:var(--red)}
+.cmp{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin:8px 0 14px}
+.cmp-row{display:grid;grid-template-columns:62px 1fr 52px;gap:8px;align-items:center;font-size:14px;margin:8px 0}
+.cmp-row .track{height:18px;background:var(--olive-soft);border-radius:6px;overflow:hidden}
+.cmp-row .fill{display:block;height:100%;border-radius:6px;width:0;transition:width .9s ease}
+.cmp-row .v{text-align:right;font-weight:900;font-variant-numeric:tabular-nums}
+.path{font-size:14px;color:var(--muted);line-height:1.7;margin-bottom:14px}
+
+/* join forms */
+.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:14px}
+.panel h3{margin:0 0 4px;font-size:17px}
+.panel .hint{font-size:13px;color:var(--muted);margin-bottom:10px;line-height:1.5}
+.lbl{font-size:13px;font-weight:700;color:var(--olive);margin:10px 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{border:1px solid var(--line);background:var(--paper);border-radius:99px;padding:7px 12px;font-size:14px;cursor:pointer}
+.chip.on{background:var(--olive);border-color:var(--olive);color:#fff;font-weight:700}
+textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;font-size:16px;line-height:1.5;resize:none;background:#FFFDF4;min-height:84px}
+textarea:focus{outline:2px solid var(--olive-2);border-color:transparent}
+.send{border:0;border-radius:12px;background:var(--olive);color:#fff;font-weight:700;padding:11px 16px;font-size:15px;cursor:pointer;margin-top:10px}
+.send:disabled{opacity:.45}
+.ok{color:var(--green);font-size:14px;font-weight:700;margin-left:8px}
+.err{color:var(--red);font-size:14px;margin-left:8px}
+.count{float:right;font-size:12px;color:var(--muted)}
+
+/* end */
+.tl{position:relative;margin:6px 0 16px;padding-left:22px}
+.tl:before{content:"";position:absolute;left:7px;top:6px;bottom:6px;width:2px;background:var(--line)}
+.st{position:relative;margin-bottom:12px}
+.st:before{content:"";position:absolute;left:-21px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--olive-2);border:2px solid var(--bg)}
+.st.next:before{background:#fff;border:2px solid var(--olive)}
+.st .ph{font-size:12px;font-weight:700;color:var(--olive-2)}
+.st .t{font-weight:900;font-size:16px}
+.st .d{font-size:14px;color:var(--muted);line-height:1.55}
+.tag{display:inline-block;font-size:11.5px;font-weight:700;color:var(--olive);background:var(--olive-soft);border-radius:6px;padding:1px 6px;margin:3px 4px 0 0}
+.close{background:var(--olive);color:#fff;border-radius:16px;padding:16px;font-size:15.5px;line-height:1.7;margin-bottom:14px}
+.close b{color:#FFE680}
+.foot{font-size:11.5px;color:var(--muted);line-height:1.6;margin-top:18px;text-align:center}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="config.js"></script>
+<script>
+(function(){
+const C = window.LUNCH118, esc = C.esc;
+const app = document.getElementById('app');
+const DEADLINE = 60, WALK = 5, BACK = 7, WANT = 20; // 以 12:10 為 0 分；13:10 前回到教室
+const RESTAURANTS = C.SHOPS.filter(s => !s.light);
+const CVS = C.SHOPS.find(s => s.light) || C.SHOPS[C.SHOPS.length-1];
+let S;
+
+function reset(){
+  S = { screen:'intro', round:0, t:0, shop:null, msg:'', extra:0, r1:null, r2:null, live:null, liveFromReal:{}, scorePosted:false,
+        form:{ shop:null, queue:null, seat:null } };
+}
+function clock(t){ const m = 10 + Math.round(t); return (12 + Math.floor(m/60)) + ':' + String(m % 60).padStart(2,'0'); }
+function rand(a,b){ return a + Math.floor(Math.random()*(b-a+1)); }
+function go(screen){ S.screen = screen; render(); window.scrollTo(0,0); }
+
+/* ---------- 即時回報：抓最近 30 分鐘的回報 ---------- */
+async function loadLive(){
+  const live = {}; const real = {};
+  for (const s of C.SHOPS) live[s.id] = { queue:s.demo.queue, seat:s.demo.seat, n:0, last:null };
+  try{
+    const since = new Date(Date.now() - 30*60000).toISOString();
+    const rows = await C.api.list('select=kind,shop,queue,seat,created_at&kind=eq.report&created_at=gte.' + encodeURIComponent(since) + '&order=created_at.desc&limit=300');
+    const sum = C.summarize(rows);
+    for (const id in sum){ live[id] = sum[id]; real[id] = true; }
+  }catch(e){ /* 沒網路時用示範值 */ }
+  S.live = live; S.liveFromReal = real;
+  if (S.screen === 'r2pick') render();
+}
+
+/* ---------- 共用元件 ---------- */
+function topbar(){
+  const pct = Math.min(100, S.t / DEADLINE * 100);
+  const label = S.round === 1 ? '第一輪｜一個人的 118 巷' : S.round === 2 ? '第二輪｜有社群的 118 巷' : '換你加入';
+  const clk = S.round ? `<div class="clock">${clock(S.t)}<small>13:10 前回教室</small></div>` : '';
+  return `<div class="top"><div class="top-row"><span class="badge">${label}</span>${clk}</div>
+    ${S.round ? `<div class="bar"><i style="width:${pct}%" class="${pct>75?'warn':''}"></i></div>` : ''}</div>`;
+}
+function stat(num, text){ return `<div class="stat"><b>${num}</b><span>${text}<br><span class="muted" style="font-size:12px">本組問卷（複選，n = 38）</span></span></div>`; }
+function choice(action, text, sub){ return `<button class="choice" data-act="${action}">${text}${sub?`<span class="sub">${sub}</span>`:''}</button>`; }
+
+/* ---------- 結算 ---------- */
+function finish(mode){
+  let back = BACK;
+  if (mode === 'takeaway'){ S.t += BACK; back = 0; }
+  const eat = Math.max(0, Math.min(WANT, DEADLINE - back - S.t));
+  const endT = S.t + eat + back;
+  const res = { eat, mode, shop:S.shop.name, endClock:clock(endT), spare:Math.max(0, DEADLINE - endT), late:S.t + back > DEADLINE };
+  if (S.round === 1){ S.r1 = res; go('r1result'); }
+  else { S.r2 = res; go('r2result'); }
+}
+const MODE_TEXT = { wait:'在店裡等別人吃完才坐下', takeaway:'外帶回教室，邊上課邊吃', stand:'站在巷子裡吃完', share:'在「歡迎併桌」的桌子坐下' };
+
+/* ---------- 畫面 ---------- */
+const screens = {
+  intro(){ return `
+    <div class="kicker">社區組織與社區發展｜第二組 期末實作</div>
+    <h1>118巷<br>午餐生存戰</h1>
+    <p class="lead">12:10 下課，13:10 前要回到教室。<br>你能好好吃完一頓 20 分鐘的午餐嗎？</p>
+    <div class="msg">① 先自己闖一次 118 巷<br>② 再帶著<b>社群資源</b>重來一次<br>③ 留下你的回報和心聲，大螢幕即時看得到</div>
+    <button class="primary" data-act="start">開始（約 2 分鐘）</button>`; },
+
+  r1pick(){ return `
+    <h2>你走到 118 巷口，人擠人。<br>看不出哪一家人比較少。</h2>
+    ${stat('76.3%','的同學覺得午間動線擁擠')}
+    <p class="muted">憑感覺選一家：</p>
+    <div class="shops">${C.SHOPS.map(s => `
+      <button class="shop" data-act="pick1" data-id="${s.id}"><span class="em">${s.emoji}</span><span class="nm">${esc(s.name)}</span><span class="q">排隊：<b>？</b></span></button>`).join('')}
+    </div>`; },
+
+  r1queue(){ const left = S.extra; const people = Math.max(4, Math.round(left/1.4)); return `
+    <h2>排了 10 分鐘。<br>前面還有 ${people} 個人。</h2>
+    <p>照這速度，大概還要 <b>${left} 分鐘</b>才點得到餐。</p>
+    ${stat('65.8%','的同學覺得等餐時間長')}
+    ${choice('stay', `繼續排（再 ${left} 分鐘）`, '都排這麼久了…')}
+    ${choice('switch', '換一家碰運氣', '走過去要 4 分鐘，不知道那家人多不多')}
+    ${choice('cvs', '放棄，改去便利商店', '吃飯糰也算一餐')}`; },
+
+  r1seat(){ return `
+    ${S.msg ? `<div class="msg">${esc(S.msg)}</div>` : ''}
+    <h2>${clock(S.t)} 終於拿到餐。<br>${S.shop.light ? '便利商店沒有座位，附近店家也' : '店裡'}一位難求。</h2>
+    <div class="quote">單人用餐的受訪者說：「周圍的人和自己沒有共通點。」——就算看到空位，也不好意思開口問能不能坐。</div>
+    ${stat('73.7%','的同學覺得難找座位')}
+    ${choice('wait', '在旁邊等別人吃完（約 8 分鐘）')}
+    ${choice('takeaway', '外帶回教室吃', '走回去 7 分鐘，邊上課邊吃')}
+    ${choice('stand', '站在巷子裡吃')}`; },
+
+  r1result(){ const r = S.r1; return `
+    <p class="muted" style="margin-top:8px">第一輪結果</p>
+    <div class="big ${r.eat < 12 ? 'bad' : ''}">${r.eat > 0 ? `只吃了 ${r.eat} 分鐘` : '沒時間吃'}</div>
+    <p>${r.late ? '而且<b>遲到了</b>。' : `${r.endClock} 回到教室。`}</p>
+    <div class="path">你選了 ${esc(r.shop)}，最後${MODE_TEXT[r.mode]}。</div>
+    ${stat('50.0%','的同學覺得買完餐後，吃飯時間不足')}
+    <p>這不是你一個人的問題。<b>大家都在各自想辦法，解決同一件事。</b></p>
+    <button class="primary" data-act="round2">帶著社群資源，再來一次 →</button>`; },
+
+  r2intro(){ return `
+    <h2>同一天，同一條巷子。<br>這次，118 巷多了…</h2>
+    <div class="tools">
+      <div class="tool" style="animation-delay:.1s"><span class="ic">📖</span><div><b>店家小手冊</b><span>長期整理各家內用座位、出餐速度、什麼時候人最多</span></div></div>
+      <div class="tool" style="animation-delay:.45s"><span class="ic">📡</span><div><b>QR 即時回報</b><span>在巷口的同學掃碼回報排隊和座位，你出發前先看</span></div></div>
+      <div class="tool" style="animation-delay:.8s"><span class="ic">🪧</span><div><b>併桌暗號</b><span>桌上放著「歡迎併桌，一起吃飯不尷尬」的桌牌</span></div></div>
+    </div>
+    <p class="muted">這些資訊原本只在熟人圈和限時動態裡流動，現在大家都看得到。</p>
+    <button class="primary" data-act="r2pick">走進巷口 →</button>`; },
+
+  r2pick(){
+    if (!S.live) return `<h2>正在讀取即時回報…</h2><p class="muted">連線中</p>`;
+    return `
+    <h2>先掃一下即時回報，<br>再決定去哪一家。</h2>
+    <div class="shops info">${C.SHOPS.map(s => {
+      const L = S.live[s.id]; const q = C.QUEUE_LEVELS[L.queue];
+      const src = S.liveFromReal[s.id] ? `${L.n} 筆回報・${C.ago(L.last)}` : '示範資料';
+      const seat = L.seat == null ? '' : `・${C.SEAT_LEVELS[L.seat]}`;
+      return `<button class="shop" data-act="pick2" data-id="${s.id}">
+        <span class="em">${s.emoji}</span>
+        <span class="nm">${esc(s.name)}</span>
+        <span class="wait">約<b>${q.min}</b>分鐘</span>
+        <span class="line">📖 ${esc(s.typical)}</span>
+        <span class="line">📡 現在 <span class="lv lv${L.queue}">${q.label}</span>${seat}　<span style="opacity:.75">${src}</span></span>
+      </button>`; }).join('')}
+    </div>
+    <p class="muted" style="font-size:13px">📡 的資料來自大家剛剛的回報，你等一下也可以回報給下一位。</p>`; },
+
+  r2seat(){ return `
+    <h2>${clock(S.t)} 拿到餐了。<br>${S.shop.light ? '便利商店沒座位，隔壁店' : '店裡'}還是滿的——</h2>
+    <div class="msg">但角落有一桌，放著一張桌牌：<br><b style="font-size:17px">🪧「歡迎併桌，一起吃飯不尷尬」</b></div>
+    ${choice('share', '拿著餐坐過去', '對方抬頭：「坐吧，我也一個人。」')}
+    ${choice('takeaway', '還是外帶回教室好了')}`; },
+
+  r2result(){ const a = S.r1, b = S.r2; const more = b.eat - a.eat; const mx = Math.max(WANT, a.eat, b.eat);
+    return `
+    <p class="muted" style="margin-top:8px">第二輪結果</p>
+    <div class="big">${more > 0 ? `多吃了 ${more} 分鐘` : `吃了 ${b.eat} 分鐘`}</div>
+    <p>${b.endClock} 回到教室${b.spare > 0 ? `，還多了 ${b.spare} 分鐘可以休息` : ''}。</p>
+    <div class="cmp">
+      <div class="cmp-row"><span>一個人</span><span class="track"><span class="fill" style="background:#C9B97A" data-w="${a.eat/mx*100}"></span></span><span class="v">${a.eat} 分</span></div>
+      <div class="cmp-row"><span>有社群</span><span class="track"><span class="fill" style="background:var(--olive)" data-w="${b.eat/mx*100}"></span></span><span class="v">${b.eat} 分</span></div>
+      <div class="muted" style="font-size:12px;margin-top:4px">吃飯時間（目標 20 分鐘）</div>
+    </div>
+    <p>差別不是你變聰明了，<b>是資訊和互助不再只停在熟人圈。</b></p>
+    <button class="primary" data-act="join">換你加入 →</button>`; },
+
+  join(){ const f = S.form; return `
+    <h2>你剛剛用到的資訊，<br>都來自別人的分享。</h2>
+    <p class="muted">換你留一筆，大螢幕會即時出現。</p>
+    <div class="panel">
+      <h3>📡 幫下一位同學回報</h3>
+      <div class="hint">想像你現在站在 118 巷口（示範用）</div>
+      <div class="lbl">哪一家？</div>
+      <div class="chips">${C.SHOPS.map(s => `<button class="chip ${f.shop===s.id?'on':''}" data-act="f-shop" data-v="${s.id}">${s.emoji} ${esc(s.name)}</button>`).join('')}</div>
+      <div class="lbl">排隊</div>
+      <div class="chips">${C.QUEUE_LEVELS.map((q,i) => `<button class="chip ${f.queue===i?'on':''}" data-act="f-queue" data-v="${i}">${q.label}</button>`).join('')}</div>
+      <div class="lbl">座位</div>
+      <div class="chips">${C.SEAT_LEVELS.map((q,i) => `<button class="chip ${f.seat===i?'on':''}" data-act="f-seat" data-v="${i}">${q}</button>`).join('')}</div>
+      <button class="send" data-act="send-report" ${f.shop==null||f.queue==null||f.sentReport?'disabled':''}>${f.sentReport?'已回報':'送出回報'}</button><span id="rep-st">${f.sentReport?'<span class="ok">✓ 大螢幕看得到了</span>':''}</span>
+    </div>
+    <div class="panel">
+      <h3>🗒️ 線上互動白板</h3>
+      <div class="hint">你中午在 118 巷最崩潰的瞬間，或一個避開人潮的秘訣？（匿名，60 字內）</div>
+      <textarea id="note" maxlength="60" placeholder="例如：12:40 以後再去，人少一半">${esc(f.noteDraft||'')}</textarea>
+      <span class="count" id="cnt">${(f.noteDraft||'').length}/60</span>
+      <button class="send" data-act="send-note" ${f.notes>=3?'disabled':''}>貼上白板</button><span id="note-st">${f.notes?`<span class="ok">✓ 已貼 ${f.notes} 張</span>`:''}</span>
+    </div>
+    <button class="primary" data-act="end">看我們的後續行動 →</button>`; },
+
+  end(){ return `
+    <div class="kicker" style="margin-top:14px">第二組的後續行動</div>
+    <h2 style="margin-top:4px">從「看見彼此」到<br>「成員自己接手」</h2>
+    <div class="tl">
+      <div class="st"><div class="ph">前期｜已完成</div><div class="t">互動白板</div><div class="d">讓路過的同學發現：原來大家煩惱的是同一件事</div><span class="tag">看見共同處境</span></div>
+      <div class="st"><div class="ph">中期｜已完成</div><div class="t">街頭實體互動（擾動）</div><div class="d">在排隊人潮中直接互動，把個人抱怨變成公開的討論</div><span class="tag">看見共同處境</span></div>
+      <div class="st next"><div class="ph">後期 ①</div><div class="t">📖 店家小手冊</div><div class="d">座位和裝潢不太會變，先整理長期資訊，發在學生常用的版上</div><span class="tag">跨圈層資訊共享</span></div>
+      <div class="st next"><div class="ph">後期 ②</div><div class="t">📡 QR 即時回報</div><div class="d">每天會變的排隊與座位，由在巷口的同學回報（你剛剛用過）</div><span class="tag">跨圈層資訊共享</span></div>
+      <div class="st next"><div class="ph">後期 ③</div><div class="t">🪧 併桌暗號</div><div class="d">本組先當樁腳示範、邀人加入，把熟人間的佔位與讓位延伸到陌生人之間</div><span class="tag">互助走出熟人圈</span></div>
+      <div class="st next"><div class="ph">後期 ④</div><div class="t">🗺️ 線上共編</div><div class="d">把小手冊和回報交給成員自己維護，本組退到支持角色</div><span class="tag">成員自行發起</span></div>
+    </div>
+    <div class="close">我們不替同學解決排隊，<br>而是<b>整理、串連既有的資源</b>，<br>讓 118 巷的午餐人潮，慢慢變成「我們」。</div>
+    <button class="primary" data-act="again">再玩一次</button>
+    <a class="ghost" href="board.html" style="text-align:center;text-decoration:none">看大螢幕的即時白板</a>
+    <div class="foot">遊戲中的排隊與座位時間為示意；百分比來自本組問卷（複選，n = 38）。<br>社區組織與社區發展｜第二組　吳仲珩、高慶翔、章瑪娜、劉昱麟、劉書翔</div>`; },
+};
+
+/* ---------- 動作 ---------- */
+const actions = {
+  start(){ S.round = 1; S.t = WALK; go('r1pick'); },
+  pick1(el){
+    S.shop = C.shopById(el.dataset.id); S.msg = '';
+    if (S.shop.light){ S.t += S.shop.r1Queue + S.shop.cook; S.msg = '便利商店結帳也在排，買了飯糰和茶。'; go('r1seat'); return; }
+    const total = S.shop.r1Queue + rand(0,3);
+    S.t += 10; S.extra = total - 10; go('r1queue');
+  },
+  stay(){ S.t += S.extra + S.shop.cook; go('r1seat'); },
+  switch(){
+    const others = RESTAURANTS.filter(s => s.id !== S.shop.id);
+    const o = others[rand(0, others.length-1)]; const q = o.r1Queue + rand(-2,2);
+    S.t += 4 + q + o.cook; S.shop = o; S.msg = `換到${o.name}，結果也排了 ${q} 分鐘。`; go('r1seat');
+  },
+  cvs(){ S.t += 3 + CVS.r1Queue + CVS.cook; S.shop = CVS; S.msg = '改去便利商店，結帳也在排，買了飯糰。'; go('r1seat'); },
+  wait(){ S.t += 8; finish('wait'); },
+  takeaway(){ finish('takeaway'); },
+  stand(){ finish('stand'); },
+  round2(){ S.round = 2; S.t = WALK; S.shop = null; go('r2intro'); loadLive(); },
+  r2pick(){ go('r2pick'); },
+  pick2(el){
+    S.shop = C.shopById(el.dataset.id);
+    const L = S.live[S.shop.id];
+    S.t += C.QUEUE_LEVELS[L.queue].min + S.shop.cook;
+    go('r2seat');
+  },
+  share(){ S.t += 1; finish('share'); },
+  join(){ S.round = 3; go('join'); },
+  'f-shop'(el){ S.form.shop = el.dataset.v; keepNote(); render(); },
+  'f-queue'(el){ S.form.queue = +el.dataset.v; keepNote(); render(); },
+  'f-seat'(el){ S.form.seat = +el.dataset.v; keepNote(); render(); },
+  async 'send-report'(el){
+    const f = S.form; el.disabled = true; keepNote();
+    try{ await C.api.add({ kind:'report', shop:f.shop, queue:f.queue, seat:f.seat, sid:C.sid }); f.sentReport = true; render(); }
+    catch(e){ el.disabled = false; document.getElementById('rep-st').innerHTML = '<span class="err">網路不穩，再按一次</span>'; }
+  },
+  async 'send-note'(el){
+    const ta = document.getElementById('note'); const v = ta.value.trim().slice(0,60);
+    if (!v){ ta.focus(); return; }
+    el.disabled = true;
+    try{ await C.api.add({ kind:'note', note:v, sid:C.sid }); S.form.notes = (S.form.notes||0) + 1; S.form.noteDraft = ''; render(); }
+    catch(e){ el.disabled = false; document.getElementById('note-st').innerHTML = '<span class="err">網路不穩，再按一次</span>'; }
+  },
+  end(){ S.round = 0; go('end'); },
+  again(){ reset(); go('intro'); },
+};
+function keepNote(){ const ta = document.getElementById('note'); if (ta) S.form.noteDraft = ta.value; }
+
+function postScore(){
+  if (S.scorePosted || !S.r1 || !S.r2) return; S.scorePosted = true;
+  C.api.add({ kind:'score', minutes_saved: Math.max(-90, Math.min(90, S.r2.eat - S.r1.eat)), sid:C.sid }).catch(()=>{});
+}
+
+function render(){
+  const body = screens[S.screen]();
+  app.innerHTML = (S.screen === 'intro' || S.screen === 'end' ? '' : topbar()) + `<div class="screen">${body}</div>`;
+  if (S.screen === 'r2result'){ postScore(); requestAnimationFrame(() => setTimeout(() => app.querySelectorAll('.fill').forEach(f => f.style.width = f.dataset.w + '%'), 60)); }
+  const ta = document.getElementById('note');
+  if (ta) ta.addEventListener('input', () => { document.getElementById('cnt').textContent = ta.value.length + '/60'; });
+}
+app.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]'); if (!el || el.disabled) return;
+  const fn = actions[el.dataset.act]; if (fn) fn(el);
+});
+reset(); render();
+})();
+</script>
+</body>
+</html>
