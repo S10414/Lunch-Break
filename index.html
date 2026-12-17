@@ -134,6 +134,15 @@ textarea:focus,input:focus{outline:2px solid var(--olive-2);border-color:transpa
 /* ---------- 3D 遊戲 ---------- */
 #game .stage{width:100vw;max-width:none}
 #cv{display:block;width:100%;height:100%;touch-action:none}
+.intro-ov{position:absolute;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));background:rgba(47,42,28,.35);cursor:pointer}
+.intro-card{width:100%;max-width:440px;max-height:100%;overflow:auto;background:rgba(251,240,201,.96);border-radius:20px;padding:18px 18px 16px;box-shadow:0 10px 40px rgba(0,0,0,.35);animation:in .35s ease both}
+.intro-card h1{font-size:36px;margin:4px 0 10px}
+.intro-card p{font-size:15px;line-height:1.65}
+.intro-card .card{margin-bottom:10px;padding:10px 14px}
+.intro-card .howto li{font-size:14px;padding:4px 0}
+.tap{margin-top:6px;text-align:center;font-weight:900;font-size:17px;color:#fff;background:var(--olive);border-radius:14px;padding:13px;box-shadow:0 3px 0 #5a4e12}
+.tap.ready{animation:pulse2 1.2s ease-in-out infinite}
+@keyframes pulse2{50%{transform:scale(1.03)}}
 .loading{position:absolute;inset:0;display:grid;place-items:center;background:#CDD6DC;color:var(--ink);font-weight:700;font-size:16px;z-index:3}
 .joy{position:absolute;left:22px;bottom:calc(env(safe-area-inset-bottom) + 26px);width:132px;height:132px;border-radius:50%;background:rgba(255,251,236,.28);border:2px solid rgba(255,251,236,.75);box-shadow:0 4px 18px rgba(0,0,0,.25);touch-action:none;z-index:4}
 .joy .knob{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;background:rgba(255,251,236,.95);box-shadow:0 3px 10px rgba(0,0,0,.3);display:grid;place-items:center;font-size:12px;font-weight:900;color:var(--olive)}
@@ -162,25 +171,8 @@ textarea:focus,input:focus{outline:2px solid var(--olive-2);border-color:transpa
 </head>
 <body>
 
-<!-- 開場 -->
-<section id="intro" class="page">
-  <div class="kicker">社區組織與社區發展｜第二組 期末實作</div>
-  <h1>118巷<br>午餐生存戰</h1>
-  <p>12:10 下課，走到和平東路二段 118 巷口已經 <b>12:15</b>。<br>今天你一個人吃午餐，<b>13:10</b> 前要回到教室上課。</p>
-  <div class="card">
-    <ul class="howto">
-      <li><b>1</b><span>用<b style="all:unset;font-weight:700">左下角的搖桿</b>在巷子裡走，人多的地方會走不快（電腦可以用方向鍵）</span></li>
-      <li><b>2</b><span>巷子裡 20 家店都能排，例如五九麵館、李記水餃、I'm Pasta、阿孟石碗燒河粉。走到店門口，按右下角的按鈕去<b style="all:unset;font-weight:700">排隊</b></span></li>
-      <li><b>3</b><span>小心！118 巷是單行道，車和機車會突然從背後開進來。拿到餐之後還要<b style="all:unset;font-weight:700">找位子</b>，13:03 前要出發回教室</span></li>
-    </ul>
-  </div>
-  <p class="muted" style="font-size:14px">約 2 分鐘。祝你吃得到午餐。</p>
-  <div class="spacer"></div>
-  <button class="primary" id="btn-start">走進 118 巷</button>
-</section>
-
 <!-- 遊戲 -->
-<section id="game" hidden>
+<section id="game">
   <div class="stage" id="stage">
     <canvas id="cv"></canvas>
     <div class="tags" id="tags"></div>
@@ -199,7 +191,21 @@ textarea:focus,input:focus{outline:2px solid var(--olive-2);border-color:transpa
     <div class="joy" id="joy"><div class="knob" id="knob">走</div></div>
     <button class="act" id="act" hidden></button>
     <div class="sheet" id="sheet" hidden></div>
-    <div class="loading" id="loading" hidden>正在搭建 118 巷……</div>
+    <div class="intro-ov" id="intro">
+      <div class="intro-card">
+        <div class="kicker">社區組織與社區發展｜第二組 期末實作</div>
+  <h1>118巷<br>午餐生存戰</h1>
+  <p>12:10 下課，走到和平東路二段 118 巷口已經 <b>12:15</b>。<br>今天你一個人吃午餐，<b>13:10</b> 前要回到教室上課。</p>
+  <div class="card">
+    <ul class="howto">
+      <li><b>1</b><span>用<b style="all:unset;font-weight:700">左下角的搖桿</b>在巷子裡走，人多的地方會走不快（電腦可以用方向鍵）</span></li>
+      <li><b>2</b><span>巷子裡 20 家店都能排，例如五九麵館、李記水餃、I'm Pasta、阿孟石碗燒河粉。走到店門口，按右下角的按鈕去<b style="all:unset;font-weight:700">排隊</b></span></li>
+      <li><b>3</b><span>小心！118 巷是單行道，車和機車會突然從背後開進來。拿到餐之後還要<b style="all:unset;font-weight:700">找位子</b>，13:03 前要出發回教室</span></li>
+    </ul>
+  </div>
+        <div class="tap" id="tap">正在搭建 118 巷……</div>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -988,7 +994,7 @@ function step(dt){
     }
   }
 
-  stepVehicles(dt);
+  if (G.phase !== 'intro') stepVehicles(dt);
 
   if (G.phase === 'walk'){
     G.rec.walked += dm;
@@ -1288,30 +1294,40 @@ function showWorkshop(){
       $('ws-form').innerHTML = `<div class="card thanks"><div class="em">🙌</div><h2 style="margin:6px 0">收到了！</h2><p class="muted" style="margin:0">${contact ? '我們會再聯絡你，' : ''}大螢幕上的報名人數 +1。<br>到時候一起聊聊你的午餐。</p></div>`;
     }catch(e){ b.disabled = false; const er = $('ws-err'); er.hidden = false; er.textContent = '網路不穩，再按一次試試。'; }
   };
-  $('again').onclick = start;
+  $('again').onclick = () => start(false);
 }
 
 /* ======================================================================
    開始
    ====================================================================== */
-async function start(){
-  $('intro').hidden = true; post.hidden = true; $('game').hidden = false;
+async function build(){
+  if (built) return true;
+  const txt = (l) => Array.isArray(l) ? l.map(x => x.t).join('') : (l || '');
+  const all = [...C.SHOPS.flatMap(s => { const g = s.sign || {}; return [s.name, ...(g.lines || []).map(txt), g.sub, g.vertical && g.vertical.text, g.round && g.round.text, g.logo && g.logo.text].map(txt); }), ...C.FILLERS.map(f => f.name), ...GAPS.map(g => g.name), '和平東路二段118巷慢'].join('');
+  try{ await Promise.race([Promise.all([document.fonts.load(`900 40px "Noto Sans TC"`, all), document.fonts.load(`700 40px "Noto Sans TC"`, all)]), new Promise(r => setTimeout(r, 3500))]); }catch(e){}
+  try{ buildWorld(); makeTags(); return true; }
+  catch(e){ $('tap').textContent = '這台裝置無法顯示 3D 畫面，請換一支手機或用電腦開啟。'; return false; }
+}
+// 重新開始一局；paused = 先停在說明畫面
+function start(paused){
+  post.hidden = true; $('game').hidden = false; window.scrollTo(0, 0);
   hideSheet(); setStatus('找店中');
-  if (!built){
-    $('loading').hidden = false;
-    const txt = (l) => Array.isArray(l) ? l.map(x => x.t).join('') : (l || '');
-    const all = [...C.SHOPS.flatMap(s => { const g = s.sign || {}; return [s.name, ...(g.lines || []).map(txt), g.sub, g.vertical && g.vertical.text, g.round && g.round.text, g.logo && g.logo.text].map(txt); }), ...C.FILLERS.map(f => f.name), ...GAPS.map(g => g.name), '和平東路二段118巷慢'].join('');
-    try{ await Promise.race([Promise.all([document.fonts.load(`900 40px "Noto Sans TC"`, all), document.fonts.load(`700 40px "Noto Sans TC"`, all)]), new Promise(r => setTimeout(r, 3500))]); }catch(e){}
-    try{ buildWorld(); makeTags(); }
-    catch(e){ $('loading').textContent = '這台裝置無法顯示 3D 畫面，請換一支手機或用電腦開啟。'; return; }
-    $('loading').hidden = true;
-  }
-  resize(); newGame();
-  $('hint').hidden = false; $('hint').textContent = '用左下角的搖桿往巷子裡走';
-  setControls(true); G.near = null; $('act').hidden = true;
+  resize(); newGame(); G.near = null; $('act').hidden = true;
+  if (paused){ G.phase = 'intro'; setControls(false); $('hint').hidden = true; }
+  else begin();
   lastTs = 0; cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
 }
-$('btn-start').onclick = start;
+function begin(){
+  $('intro').hidden = true; G.phase = 'walk';
+  $('hint').hidden = false; $('hint').textContent = '用左下角的搖桿往巷子裡走';
+  setControls(true);
+}
+(async function boot(){
+  if (!(await build())) return;
+  start(true);
+  const tap = $('tap'); tap.textContent = '點一下畫面，走進 118 巷'; tap.classList.add('ready');
+  $('intro').addEventListener('click', () => { if (G && G.phase === 'intro') begin(); });
+})();
 window.addEventListener('resize', resize);
 window.__lunch118 = { get G(){ return G; }, C, joy };
 </script>
