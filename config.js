@@ -20,8 +20,13 @@ window.LUNCH118 = {
       sign: { bg: '#ECEEF0', fg: '#2B8C9E', lines: ['五九麵館'], sub: 'NOODLE SPECIALTY' } },
     { id: 'impasta', name: "I'm Pasta",      short: "I'm Pasta", side: 'W', y: 698, queue: [11, 15], serve: 1.2, cook: 7, tables: [2, 2, 2, 4, 4, 2],
       sign: { bg: '#1E2A4D', fg: '#FFFFFF', lines: ["I'm PASTA"], sub: "Once, I hate Pasta. Now, it's my life.", oval: true, glow: '#C8322E' } },
-    { id: 'grape',   name: '格瑞潘義大利麵', short: '格瑞潘', side: 'W', y: 470, queue: [8, 12], serve: 1.35, cook: 8, tables: [2, 2, 4, 4, 2],
-      sign: { bg: '#3F5A2C', fg: '#F3E9C8', lines: ['格瑞潘', '義大利麵'] } },
+  ],
+  // 路口與巷弄（照 Google 地圖）：y 同上，sides 是往哪一側開，w 是寬度（公尺）
+  CROSS: [
+    { y: 315,  sides: ['W'],      w: 4.5, name: '118巷' },
+    { y: 575,  sides: ['W', 'E'], w: 6,   name: '十字路口' },
+    { y: 915,  sides: ['W'],      w: 4.5, name: '118巷52弄' },
+    { y: 1185, sides: ['W'],      w: 4.5, name: '118巷54弄' },
   ],
   // 巷子裡的其他店面（只是街景，名稱照地圖）
   FILLERS: [
