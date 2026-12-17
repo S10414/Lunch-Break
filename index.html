@@ -143,6 +143,8 @@ textarea:focus,input:focus{outline:2px solid var(--olive-2);border-color:transpa
 .act{position:absolute;right:18px;bottom:calc(env(safe-area-inset-bottom) + 40px);min-width:132px;border:0;border-radius:18px;background:var(--olive);color:#fff;padding:12px 16px;font-weight:900;font-size:16px;line-height:1.3;box-shadow:0 4px 0 #5a4e12,0 6px 18px rgba(0,0,0,.3);z-index:4;animation:in .2s ease both}
 .act small{display:block;font-weight:500;font-size:12px;opacity:.85}
 .tags{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.recenter{position:absolute;right:14px;top:calc(env(safe-area-inset-top) + 128px);border:0;border-radius:99px;background:rgba(47,42,28,.86);color:#fff;font-weight:800;font-size:14px;padding:8px 14px;z-index:4}
+@media (min-width:700px){.recenter{font-size:18px;padding:11px 18px;top:calc(env(safe-area-inset-top) + 150px)}}
 .tag{position:absolute;left:0;top:0;transform-origin:50% 100%;background:rgba(47,42,28,.88);color:#fff;border-radius:10px;padding:4px 9px;font-size:13px;font-weight:700;white-space:nowrap;text-align:center;line-height:1.35}
 .tag b{color:#FFE680}
 .tag:after{content:"";position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top-color:rgba(47,42,28,.88)}
@@ -187,6 +189,7 @@ textarea:focus,input:focus{outline:2px solid var(--olive-2);border-color:transpa
     <div class="toast" id="toast"><span></span></div>
     <div class="hint" id="hint">用左下角的搖桿往巷子裡走</div>
     <div class="rear" id="rear" hidden>⚠ 後方來車</div>
+    <button class="recenter" id="recenter" hidden>↺ 轉回前方</button>
     <div class="joy" id="joy"><div class="knob" id="knob">走</div></div>
     <button class="act" id="act" hidden></button>
     <div class="sheet" id="sheet" hidden></div>
@@ -507,7 +510,7 @@ function buildWorld(){
    一般招牌貼在騎樓上、從遠處斜著看會糊成一片。另外在每家店上方放一塊永遠面向鏡頭的大招牌，
    只寫店名、字很大、不受霧影響；走近後淡出，換回原本的招牌。大小依手機／平板／電腦分別調整。 */
 const farSigns = [];
-let FAR_SCALE = 1;
+let FAR_SCALE = 1; const _fw = new THREE.Vector3();
 function farSignTex(text, bg, fg){
   return canvasTex(512, 160, (g, w, h) => {
     const r = 34;
@@ -527,8 +530,9 @@ function addFarSign(text, bg, fg, sx, z, idx, big){
 }
 function updateFarSigns(){
   const cz = camera.position.z, cx = camera.position.x;
+  camera.getWorldDirection(_fw);
   for (const m of farSigns){
-    const d = cz - m.userData.z;                       // 前方多遠
+    const d = (m.position.x - cx) * _fw.x + (m.userData.z - cz) * _fw.z; // 鏡頭正前方多遠
     const near = Math.min(1, Math.max(0, (d - 17) / 8)); // 17 公尺內淡出，換回店面上的招牌
     const far = 1 - Math.min(1, Math.max(0, (d - 75) / 15));
     const o = d < 0 ? 0 : near * far;
@@ -865,6 +869,28 @@ function toast(msg, ms){
 }
 function setStatus(s){ $('status').textContent = s; }
 
+/* ---------- 轉頭：在畫面空白處左右滑 ---------- */
+const YAW_MAX = Math.PI * 0.75;          // 左右各最多 135 度
+let camYaw = 0, yawGoal = 0;
+(function(){
+  let id = null, lx = 0, lastTap = 0;
+  cv.addEventListener('pointerdown', (e) => {
+    if (!G || G.phase !== 'walk') return;
+    const t = performance.now();
+    if (t - lastTap < 300){ yawGoal = 0; lastTap = 0; return; }   // 點兩下回正
+    lastTap = t; id = e.pointerId; lx = e.clientX; cv.setPointerCapture(e.pointerId);
+  });
+  cv.addEventListener('pointermove', (e) => {
+    if (e.pointerId !== id) return;
+    const dx = e.clientX - lx; lx = e.clientX;
+    yawGoal = Math.max(-YAW_MAX, Math.min(YAW_MAX, yawGoal + dx / cv.clientWidth * Math.PI));
+    if (Math.abs(dx) > 2) lastTap = 0;
+  });
+  const end = (e) => { if (e.pointerId === id) id = null; };
+  cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+  $('recenter').addEventListener('click', () => { yawGoal = 0; });
+})();
+
 /* ---------- 搖桿與鍵盤 ---------- */
 const joy = { x: 0, y: 0, id: null }, keys = {};
 (function(){
@@ -1024,18 +1050,22 @@ function step(dt){
   if (G.phase !== 'intro') stepVehicles(dt);
 
   if (G.phase === 'walk'){
+    if (keys.q || keys.Q) yawGoal = Math.min(YAW_MAX, yawGoal + 1.8 * dt);
+    if (keys.e || keys.E) yawGoal = Math.max(-YAW_MAX, yawGoal - 1.8 * dt);
     G.rec.walked += dm;
     const iv = inputVec();
     if (iv.m > 0.05){
-      if (!G.moved){ G.moved = true; $('hint').hidden = true; }
+      if (!G.moved){ G.moved = true; $('hint').hidden = true; setTimeout(() => { if (G && G.phase === 'walk') toast('在畫面上左右滑，可以轉頭看兩旁的店（點兩下轉回來）', 3200); }, 2500); }
       let near = 0;
       for (const q of peds) if (Math.abs(q.z - P.z) < 1.1 && Math.abs(q.x - P.x) < 0.75) near++;
       const f = Math.max(0.35, 1 / (1 + 0.45 * near));
       if (f < 0.5 && G.now - G.slowHintAt > 6){ G.slowHintAt = G.now; toast(pick(SLOW)); }
       const sp = 5.2 * f * iv.m * dt;
-      P.x = Math.min(ROAD, Math.max(-ROAD, P.x + iv.x * sp));
-      P.z = Math.min(LANE + 6, Math.max(NORTH + 1, P.z + iv.y * sp));
-      P.rot = Math.atan2(-iv.x, -iv.y);
+      const cs = Math.cos(camYaw), sn = Math.sin(camYaw);
+      const wx = iv.x * cs + iv.y * sn, wz = -iv.x * sn + iv.y * cs;   // 搖桿方向跟著鏡頭轉
+      P.x = Math.min(ROAD, Math.max(-ROAD, P.x + wx * sp));
+      P.z = Math.min(LANE + 6, Math.max(NORTH + 1, P.z + wz * sp));
+      P.rot = Math.atan2(-wx, -wz);
     }
     if (!G.moved && G.now > 5) $('hint').textContent = '把搖桿往上推，往巷子裡走';
     // 走到店門口附近
@@ -1138,7 +1168,14 @@ function draw(){
   flushPeople();
 
   // 鏡頭：跟在後面、往北看
-  let cx = px * 0.55, cy = 4.4, cz = pz + 6.0, lx = px * 0.6, ly = 1.0, lz = pz - 6;
+  camYaw += (yawGoal - camYaw) * 0.15;
+  const ys = Math.sin(camYaw), yc = Math.cos(camYaw), side = Math.abs(ys);
+  // 往旁邊看時鏡頭放低、拉近，才不會穿進對面的房子
+  const back = 6.0 - 2.2 * side, up = 4.4 - 1.5 * side;
+  let cx = px * 0.55 * yc + px * (1 - yc) + back * ys, cy = up, cz = pz + back * yc;
+  cx = Math.max(-ROAD + 0.1, Math.min(ROAD - 0.1, cx));
+  let lx = px * 0.6 * yc + px * (1 - yc) - 6 * ys, ly = 1.0 + 0.9 * side, lz = pz - 6 * yc;
+  $('recenter').hidden = !(G.phase === 'walk' && Math.abs(yawGoal) > 0.25);
   if ((G.phase === 'queue' || G.phase === 'cook') && G.shop){ const sx = G.shop.sx; cx = sx * 0.6; cy = 3.4; cz = pz + 5.2; lx = sx * 3.9; ly = 1.2; lz = pz - 3.5; }
   else if (!show && G.shop){ const sx = G.shop.sx; cx = -sx * 0.8; cy = 3.0; cz = G.shop.doorZ + 6; lx = sx * 4.5; ly = 2.0; lz = G.shop.doorZ - 1; }
   camPos.lerp(_v.set(cx, cy, cz), 0.08);
@@ -1155,7 +1192,7 @@ function draw(){
     if (!shown.includes(s) && !(s === G.shop && G.phase !== 'walk')){ shopTags[s.id].style.display = 'none'; continue; }
     placeTag(shopTags[s.id], s.sx * (ARCADE - 0.9), 7.0, s.z, `${esc(s.name)}<br><b>排 ${Math.round(s === G.shop && G.phase === 'queue' ? G.ahead + 1 + G.behind : s.q)} 人</b>`, 32);
   }
-  if (show) placeTag(meTag, px, 2.25, pz, null, 30); else meTag.style.display = 'none';
+  if (show && Math.abs(camYaw) < 0.5) placeTag(meTag, px, 2.25, pz, null, 30); else meTag.style.display = 'none';
 }
 
 function hud(){
@@ -1329,7 +1366,7 @@ async function build(){
 function start(paused){
   post.hidden = true; $('game').hidden = false; window.scrollTo(0, 0);
   hideSheet(); setStatus('找店中');
-  resize(); newGame(); G.near = null; $('act').hidden = true;
+  resize(); newGame(); G.near = null; $('act').hidden = true; camYaw = yawGoal = 0;
   if (paused){ G.phase = 'intro'; setControls(false); $('hint').hidden = true; }
   else begin();
   lastTs = 0; cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
