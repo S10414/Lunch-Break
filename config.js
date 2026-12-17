@@ -1,5 +1,4 @@
 // 118巷午餐生存戰：共用設定（遊戲 index.html 與大螢幕 board.html 都會讀這個檔）
-// 想改店家、排隊人數、座位，只要改這裡。
 window.LUNCH118 = {
   SUPABASE_URL: 'https://qjuevgidreeexnrkiowc.supabase.co',
   // publishable key：只能新增與讀取遊戲紀錄、只能新增（不能讀取）工作坊報名，放在前端是安全的
@@ -7,18 +6,36 @@ window.LUNCH118 = {
   TABLE: 'lunch118_posts',
   SIGNUP_TABLE: 'lunch118_signups',
 
-  // 巷子裡的店：由巷口往裡走的順序（位置、人數、時間皆為示意）
-  // queue：剛到時排隊人數範圍；serve：每服務一位客人要幾分鐘；cook：點完到拿到餐幾分鐘
-  // tables：店內每張桌子的座位數；side：L 左邊 / R 右邊
+  // ---------------------------------------------------------------
+  // 巷子：照第二組「118巷南半段」地圖。y 是地圖上的縱向位置（數字越大越靠南、越靠巷口），
+  // side：W 西側（往北走時在左手邊）／E 東側（右手邊）。
+  // ---------------------------------------------------------------
+  // 可以進去排隊的店（排隊人數、出餐時間、桌數為示意）
   SHOPS: [
-    { id: 'wujiu', name: '五九麵館',       short: ['五九', '麵館'],     side: 'L', color: '#B8432F', queue: [14, 18], serve: 1.0, cook: 4, tables: [4, 4, 4, 2, 2, 2] },
-    { id: 'liji',  name: '李記水餃',       short: ['李記', '水餃'],     side: 'R', color: '#C0832A', queue: [12, 16], serve: 1.05, cook: 6, tables: [4, 4, 6, 2, 2] },
-    { id: 'grape', name: '格瑞潘義大利麵', short: ['格瑞潘', '義大利麵'], side: 'L', color: '#5E7A3A', queue: [8, 12],  serve: 1.35, cook: 8, tables: [2, 2, 4, 4, 2] },
-    { id: 'impasta', name: "I'm Pasta",    short: ["I'm", 'Pasta'],    side: 'R', color: '#35577A', queue: [11, 15], serve: 1.2,  cook: 7, tables: [2, 2, 2, 4, 4, 2] },
-    { id: 'cvs',   name: '便利商店',       short: ['便利', '商店'],     side: 'L', color: '#7C8A8F', queue: [4, 6],   serve: 0.6,  cook: 0, tables: [], light: true },
+    { id: 'amon',    name: '阿孟石碗燒河粉', short: '阿孟', side: 'E', y: 1100, queue: [11, 15], serve: 1.0,  cook: 5, tables: [4, 4, 2, 2, 4],
+      sign: { bg: '#F7F6F1', fg: '#D52B2E', lines: ['阿孟', '石碗燒河粉'], sub: 'Phở MANH 越南小吃店' } },
+    { id: 'liji',    name: '李記水餃',       short: '李記', side: 'W', y: 880,  queue: [12, 16], serve: 1.05, cook: 6, tables: [4, 4, 6, 2, 2],
+      sign: { bg: '#FFFFFF', fg: '#E02B2B', lines: ['李記水餃'], vertical: true, awning: '#2E7D4F' } },
+    { id: 'wujiu',   name: '五九麵館',       short: '五九', side: 'E', y: 735,  queue: [14, 18], serve: 1.0,  cook: 4, tables: [4, 4, 4, 2, 2, 2],
+      sign: { bg: '#ECEEF0', fg: '#2B8C9E', lines: ['五九麵館'], sub: 'NOODLE SPECIALTY' } },
+    { id: 'impasta', name: "I'm Pasta",      short: "I'm Pasta", side: 'W', y: 698, queue: [11, 15], serve: 1.2, cook: 7, tables: [2, 2, 2, 4, 4, 2],
+      sign: { bg: '#1E2A4D', fg: '#FFFFFF', lines: ["I'm PASTA"], sub: "Once, I hate Pasta. Now, it's my life.", oval: true, glow: '#C8322E' } },
+    { id: 'grape',   name: '格瑞潘義大利麵', short: '格瑞潘', side: 'W', y: 470, queue: [8, 12], serve: 1.35, cook: 8, tables: [2, 2, 4, 4, 2],
+      sign: { bg: '#3F5A2C', fg: '#F3E9C8', lines: ['格瑞潘', '義大利麵'] } },
   ],
-  // 巷子裡其他不能進去的店面（只是街景）
-  FILLERS: ['飲料', '影印', '文具', '住宅', '早餐（休息）', '服飾', '機車行', '住宅', '咖啡'],
+  // 巷子裡的其他店面（只是街景，名稱照地圖）
+  FILLERS: [
+    { name: '台灣第一麵', side: 'E', y: 1150 }, { name: '叮叮食堂', side: 'E', y: 1124 }, { name: '倉家', side: 'E', y: 1063 },
+    { name: '二八麵堂', side: 'E', y: 1012 }, { name: '林記海南雞飯', side: 'E', y: 960 }, { name: '鑫吉野烤肉飯', side: 'E', y: 862 },
+    { name: '憶馬當鮮', side: 'E', y: 808 }, { name: '大易園早午餐', side: 'E', y: 783 }, { name: '笑嘻嘻港式炒飯', side: 'E', y: 759 },
+    { name: '家湘精緻簡餐', side: 'E', y: 606 }, { name: '台南周氏冰鎮滷味', side: 'E', y: 523 }, { name: '馬祖麵館', side: 'E', y: 500 },
+    { name: '福州魚丸', side: 'E', y: 463 }, { name: '揚飛豆花', side: 'E', y: 437 }, { name: '巧味快餐', side: 'E', y: 327 },
+    { name: 'Barkers', side: 'E', y: 293 }, { name: '唯雞館', side: 'E', y: 192 }, { name: '滬賽雲泰料理', side: 'E', y: 148 },
+    { name: 'tc shop', side: 'W', y: 1104, drink: true }, { name: 'EKI', side: 'W', y: 1068, drink: true }, { name: '蔥爆牛肉麵', side: 'W', y: 935 },
+    { name: 'COMEBUY', side: 'W', y: 640, drink: true }, { name: '文哥巷仔口米粉湯', side: 'W', y: 600 }, { name: 'ONE GOOD烤肉飯', side: 'W', y: 515 },
+    { name: '星藏室', side: 'W', y: 429 }, { name: '忠誠山東蔥油餅', side: 'W', y: 400 }, { name: '餃子酒場 晴屋', side: 'W', y: 342 },
+    { name: 'Oneway CAFE', side: 'W', y: 281, drink: true }, { name: '老哥雞肉飯乾拌麵', side: 'W', y: 237 },
+  ],
 
   PAINS: ['人擠人走不動', '排隊太久', '找不到位子', '不知道哪家人少', '吃飯時間太趕'],
   SLOTS: ['平日 13:20 以後', '共同空堂', '都可以'],
@@ -53,7 +70,6 @@ window.LUNCH118 = {
   C.shopById = (id) => C.SHOPS.find((s) => s.id === id);
   C.esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   C.startOfToday = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d.toISOString(); };
-  // 每台手機一個匿名代號，用來算參與人數
   C.sid = (function () {
     try {
       let v = localStorage.getItem('lunch118_sid');
@@ -61,7 +77,6 @@ window.LUNCH118 = {
       return v;
     } catch (e) { return Math.random().toString(36).slice(2, 12); }
   })();
-  // 由當天的遊戲紀錄算出統計
   C.playStats = function (rows) {
     const plays = rows.filter((r) => r.kind === 'play');
     const n = plays.length;
