@@ -2,376 +2,798 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>118巷午餐生存戰</title>
-<meta name="description" content="社區組織與社區發展 第二組期末實作：用 2 分鐘體驗 118 巷的午餐尖峰，以及社群資源能改變什麼。">
+<meta name="description" content="社區組織與社區發展 第二組期末實作：走進中午的 118 巷，體驗找店、排隊、找位子，然後一起來午餐經驗工作坊。">
 <meta name="theme-color" content="#FBF0C9">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#FBF0C9; --paper:#FFFBEC; --card:#FFFFFF; --ink:#2F2A1C; --muted:#6E6650;
-  --olive:#7A6A1C; --olive-2:#A08C34; --olive-soft:#EFE3B0; --line:#E6D9A6;
-  --red:#C8463D; --green:#4F7A3A; --note:#FFE680;
+  --bg:#FBF0C9; --paper:#FFFBEC; --ink:#2F2A1C; --muted:#6E6650; --olive:#7A6A1C; --olive-2:#A08C34;
+  --olive-soft:#EFE3B0; --line:#E6D9A6; --red:#C8463D; --green:#4F7A3A; --you:#FFD23F;
 }
-*{box-sizing:border-box}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;-webkit-text-size-adjust:100%}
-body{min-height:100vh;min-height:100dvh}
 button{font:inherit;color:inherit}
-#app{max-width:480px;margin:0 auto;padding:0 16px 32px;min-height:100dvh;display:flex;flex-direction:column}
+[hidden]{display:none!important}
 
-/* top bar */
-.top{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 0 10px;margin-bottom:6px}
-.top-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.badge{font-size:13px;font-weight:700;color:var(--olive);background:var(--olive-soft);border-radius:999px;padding:5px 11px;white-space:nowrap}
-.clock{font-variant-numeric:tabular-nums;font-weight:900;font-size:22px;letter-spacing:.5px}
-.clock small{font-size:12px;font-weight:500;color:var(--muted);margin-left:4px;letter-spacing:0}
-.bar{height:8px;border-radius:99px;background:#fff;border:1px solid var(--line);margin-top:9px;overflow:hidden}
-.bar i{display:block;height:100%;background:var(--olive-2);border-radius:99px;transition:width .6s ease,background .3s}
-.bar i.warn{background:var(--red)}
-
-/* screens */
-.screen{animation:in .35s ease both;flex:1;display:flex;flex-direction:column}
+/* ---------- 一般頁面 ---------- */
+.page{max-width:480px;margin:0 auto;padding:max(20px,env(safe-area-inset-top)) 18px 32px;min-height:100dvh;display:flex;flex-direction:column;animation:in .35s ease both}
 @keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-h1{font-size:40px;line-height:1.15;font-weight:900;margin:8px 0 14px;color:var(--olive)}
-h2{font-size:22px;line-height:1.4;font-weight:900;margin:6px 0 10px}
-p{font-size:16px;line-height:1.7;margin:0 0 12px}
-.kicker{font-size:13px;font-weight:700;color:var(--olive-2);letter-spacing:.5px;margin-top:28px}
-.lead{font-size:17px}
+.kicker{font-size:13px;font-weight:700;color:var(--olive-2);letter-spacing:.5px;margin-top:10px}
+h1{font-size:42px;line-height:1.12;font-weight:900;margin:8px 0 16px;color:var(--olive)}
+h2{font-size:23px;line-height:1.4;font-weight:900;margin:8px 0 12px}
+p{font-size:16px;line-height:1.75;margin:0 0 12px}
 .muted{color:var(--muted)}
-.stat{display:flex;gap:10px;align-items:center;background:var(--paper);border:1px dashed var(--olive-2);border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.5;margin:4px 0 14px}
-.stat b{font-size:22px;color:var(--red);font-weight:900;white-space:nowrap}
-.quote{border-left:4px solid var(--olive-2);padding:4px 0 4px 12px;color:var(--muted);font-size:15px;line-height:1.6;margin:0 0 14px}
-.msg{background:#fff;border-radius:12px;padding:10px 12px;font-size:15px;line-height:1.6;margin-bottom:12px;border:1px solid var(--line)}
-
-/* buttons */
-.primary{display:block;width:100%;border:0;border-radius:14px;background:var(--olive);color:#fff;font-weight:700;font-size:18px;padding:16px;margin-top:auto;cursor:pointer;box-shadow:0 3px 0 #5a4e12}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:14px}
+.howto{list-style:none;padding:0;margin:0}
+.howto li{display:flex;gap:10px;align-items:flex-start;font-size:15px;line-height:1.6;padding:6px 0}
+.howto li b{flex:none;width:26px;height:26px;border-radius:50%;background:var(--olive-soft);color:var(--olive);display:grid;place-items:center;font-size:13px;margin-top:1px}
+.primary{display:block;width:100%;border:0;border-radius:14px;background:var(--olive);color:#fff;font-weight:700;font-size:18px;padding:16px;margin-top:auto;cursor:pointer;box-shadow:0 3px 0 #5a4e12;text-align:center;text-decoration:none}
 .primary:active{transform:translateY(2px);box-shadow:0 1px 0 #5a4e12}
-.ghost{display:block;width:100%;border:1px solid var(--line);background:transparent;border-radius:14px;padding:13px;font-size:15px;margin-top:10px;cursor:pointer;color:var(--muted)}
-.choice{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:14px 16px;margin-bottom:10px;cursor:pointer;font-size:16px;line-height:1.5;box-shadow:0 2px 0 var(--line)}
-.choice:active{transform:translateY(1px)}
-.choice .sub{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+.primary:disabled{opacity:.5}
+.ghost{display:block;width:100%;border:1px solid var(--line);background:transparent;border-radius:14px;padding:13px;font-size:15px;margin-top:10px;cursor:pointer;color:var(--muted);text-align:center;text-decoration:none}
+.spacer{flex:1;min-height:16px}
 
-/* shop cards */
-.shops{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
-.shop{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:12px;text-align:left;cursor:pointer;box-shadow:0 2px 0 var(--line);min-height:104px;display:flex;flex-direction:column}
-.shop .em{font-size:30px;line-height:1}
-.shop .nm{font-weight:900;font-size:16px;margin:6px 0 4px}
-.shop .q{font-size:13px;color:var(--muted)}
-.shop .q b{color:var(--ink)}
-.shops.info{grid-template-columns:1fr}
-.shops.info .shop{min-height:0;display:grid;grid-template-columns:40px 1fr auto;column-gap:10px;align-items:center}
-.shops.info .em{grid-row:span 3}
-.shops.info .nm{margin:0}
-.shops.info .line{font-size:12.5px;color:var(--muted);line-height:1.5}
-.shops.info .wait{grid-row:1 / span 3;grid-column:3;text-align:right;font-size:12px;color:var(--muted)}
-.shops.info .wait b{display:block;font-size:22px;color:var(--ink);font-weight:900}
-.lv{display:inline-block;padding:0 7px;border-radius:99px;font-weight:700;font-size:12px}
-.lv0,.lv1{background:#E3EED6;color:var(--green)}.lv2{background:#FBE7B5;color:#8A6200}.lv3{background:#F6D3CF;color:var(--red)}
+/* ---------- 遊戲畫面 ---------- */
+#game{position:fixed;inset:0;background:#4A4436;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+.stage{position:absolute;top:0;bottom:0;left:50%;transform:translateX(-50%);width:min(480px,100vw)}
+#cv{display:block;width:100%;height:100%}
+.hud{position:absolute;left:10px;right:10px;top:calc(env(safe-area-inset-top) + 10px);background:rgba(255,251,236,.95);border-radius:14px;padding:8px 12px 10px;box-shadow:0 3px 14px rgba(0,0,0,.18);pointer-events:none}
+.hud-row{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.clk{font-weight:900;font-size:28px;font-variant-numeric:tabular-nums;line-height:1.1}
+.clk.warn{color:var(--red)}
+.due{font-size:12px;color:var(--muted);text-align:right;line-height:1.35}
+.due b{color:var(--ink)}
+.tb{height:7px;border-radius:99px;background:var(--olive-soft);margin-top:6px;overflow:hidden;position:relative}
+.tb i{position:absolute;left:0;top:0;bottom:0;background:var(--olive-2);border-radius:99px}
+.tb i.warn{background:var(--red)}
+.tb s{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--red);text-decoration:none}
+.status{font-size:13px;font-weight:700;color:var(--olive);margin-top:6px}
+.toast{position:absolute;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 104px);text-align:center;pointer-events:none;opacity:0;transition:opacity .3s}
+.toast span{display:inline-block;background:rgba(47,42,28,.92);color:#fff;border-radius:14px;padding:9px 14px;font-size:14.5px;line-height:1.5;max-width:100%}
+.toast.show{opacity:1}
+.hint{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 18px);background:rgba(47,42,28,.86);color:#fff;padding:9px 16px;border-radius:99px;font-size:14px;white-space:nowrap;pointer-events:none;animation:bob 1.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateX(-50%) translateY(-4px)}}
+.sheet{position:absolute;left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom) + 8px);background:var(--paper);border-radius:18px;padding:16px 16px 14px;box-shadow:0 -4px 26px rgba(0,0,0,.3);max-height:74%;overflow:auto;animation:up .25s ease both}
+@keyframes up{from{transform:translateY(30px);opacity:0}}
+.sheet h3{margin:0 0 2px;font-size:20px;font-weight:900}
+.sheet .sub{font-size:13.5px;color:var(--muted);line-height:1.55;margin-bottom:10px}
+.facts{display:flex;gap:8px;margin:8px 0 12px}
+.fact{flex:1;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.fact b{display:block;font-size:22px;font-weight:900;line-height:1.2}
+.fact span{font-size:12px;color:var(--muted)}
+.btns{display:flex;gap:8px}
+.btns button{flex:1;border-radius:12px;padding:13px 10px;font-weight:700;font-size:15.5px;cursor:pointer;border:1px solid var(--line);background:#fff}
+.btns button.go{background:var(--olive);border-color:var(--olive);color:#fff}
+.big-n{font-size:46px;font-weight:900;line-height:1.05;font-variant-numeric:tabular-nums}
+.big-n small{font-size:17px;font-weight:700;margin-left:4px}
+.thought{min-height:24px;font-size:14.5px;color:var(--muted);margin:6px 0 12px}
+.thought:before{content:"💭 "}
+.pbar{height:10px;border-radius:99px;background:var(--olive-soft);overflow:hidden;margin:10px 0 6px}
+.pbar i{display:block;height:100%;background:var(--olive);border-radius:99px;transition:width .2s linear}
 
-/* tools */
-.tools{display:flex;flex-direction:column;gap:10px;margin:4px 0 16px}
-.tool{display:flex;gap:12px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;opacity:0;animation:pop .45s ease forwards}
-.tool .ic{font-size:26px;line-height:1.2}
-.tool b{display:block;font-size:16px}
-.tool span{font-size:14px;color:var(--muted);line-height:1.55}
-@keyframes pop{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
+/* 座位 */
+.tables{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 12px}
+.table{background:#EADFB6;border-radius:12px;padding:8px 6px;text-align:center}
+.table .lb{font-size:11px;color:var(--muted);margin-bottom:4px}
+.seats{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.seat{width:34px;height:34px;border-radius:50%;position:relative;border:0;padding:0}
+.seat.occ{background:var(--c,#7a8fa6)}
+.seat.occ:after{content:"";position:absolute;left:50%;top:50%;width:15px;height:15px;border-radius:50%;background:#2b2118;transform:translate(-50%,-50%)}
+.seat.free{background:#fff;border:2.5px dashed var(--green);color:var(--green);font-size:12px;font-weight:900;cursor:pointer;animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.1)}}
+.seat.me{background:var(--you);box-shadow:0 0 0 3px var(--ink) inset;font-size:12px;font-weight:900}
+.seat.gone{background:#fff;opacity:.35}
 
-/* results */
-.big{font-size:52px;font-weight:900;line-height:1.05;color:var(--olive);margin:10px 0 4px}
-.big.bad{color:var(--red)}
-.cmp{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin:8px 0 14px}
-.cmp-row{display:grid;grid-template-columns:62px 1fr 52px;gap:8px;align-items:center;font-size:14px;margin:8px 0}
-.cmp-row .track{height:18px;background:var(--olive-soft);border-radius:6px;overflow:hidden}
-.cmp-row .fill{display:block;height:100%;border-radius:6px;width:0;transition:width .9s ease}
-.cmp-row .v{text-align:right;font-weight:900;font-variant-numeric:tabular-nums}
-.path{font-size:14px;color:var(--muted);line-height:1.7;margin-bottom:14px}
+/* ---------- 結果頁 ---------- */
+.head-n{font-size:46px;font-weight:900;line-height:1.1;color:var(--olive);margin:6px 0 8px}
+.head-n.bad{color:var(--red)}
+.stack{display:flex;height:30px;border-radius:9px;overflow:hidden;margin:10px 0 10px;background:var(--olive-soft)}
+.stack i{display:block;height:100%;transition:width .9s ease;width:0}
+.legend{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;font-size:14px}
+.legend div{display:flex;align-items:center;gap:7px}
+.legend .sw{width:12px;height:12px;border-radius:3px;flex:none}
+.legend b{margin-left:auto;font-variant-numeric:tabular-nums}
+.real{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 4px}
+.real div{background:var(--paper);border:1px dashed var(--olive-2);border-radius:12px;padding:8px 10px;font-size:13px;line-height:1.45}
+.real b{display:block;font-size:22px;color:var(--red);font-weight:900}
+.src{font-size:11.5px;color:var(--muted);margin-top:6px}
+.others{font-size:14.5px;line-height:1.65}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:99px;padding:10px 14px;font-size:15px;cursor:pointer}
+.chip.on{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
+.chip.on:before{content:"● "}
+textarea,input[type=text]{width:100%;border:1px solid var(--line);border-radius:12px;padding:11px 12px;font:inherit;font-size:16px;line-height:1.5;background:#FFFDF4;color:var(--ink)}
+textarea{resize:none;min-height:76px}
+textarea:focus,input:focus{outline:2px solid var(--olive-2);border-color:transparent}
+.lbl{font-size:13.5px;font-weight:700;color:var(--olive);margin:14px 0 8px}
+.count{font-size:12px;color:var(--muted);text-align:right;margin-top:4px}
 
-/* join forms */
-.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:14px}
-.panel h3{margin:0 0 4px;font-size:17px}
-.panel .hint{font-size:13px;color:var(--muted);margin-bottom:10px;line-height:1.5}
-.lbl{font-size:13px;font-weight:700;color:var(--olive);margin:10px 0 6px}
-.chips{display:flex;flex-wrap:wrap;gap:7px}
-.chip{border:1px solid var(--line);background:var(--paper);border-radius:99px;padding:7px 12px;font-size:14px;cursor:pointer}
-.chip.on{background:var(--olive);border-color:var(--olive);color:#fff;font-weight:700}
-textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;font-size:16px;line-height:1.5;resize:none;background:#FFFDF4;min-height:84px}
-textarea:focus{outline:2px solid var(--olive-2);border-color:transparent}
-.send{border:0;border-radius:12px;background:var(--olive);color:#fff;font-weight:700;padding:11px 16px;font-size:15px;cursor:pointer;margin-top:10px}
-.send:disabled{opacity:.45}
-.ok{color:var(--green);font-size:14px;font-weight:700;margin-left:8px}
-.err{color:var(--red);font-size:14px;margin-left:8px}
-.count{float:right;font-size:12px;color:var(--muted)}
-
-/* end */
-.tl{position:relative;margin:6px 0 16px;padding-left:22px}
-.tl:before{content:"";position:absolute;left:7px;top:6px;bottom:6px;width:2px;background:var(--line)}
-.st{position:relative;margin-bottom:12px}
-.st:before{content:"";position:absolute;left:-21px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--olive-2);border:2px solid var(--bg)}
-.st.next:before{background:#fff;border:2px solid var(--olive)}
-.st .ph{font-size:12px;font-weight:700;color:var(--olive-2)}
-.st .t{font-weight:900;font-size:16px}
-.st .d{font-size:14px;color:var(--muted);line-height:1.55}
-.tag{display:inline-block;font-size:11.5px;font-weight:700;color:var(--olive);background:var(--olive-soft);border-radius:6px;padding:1px 6px;margin:3px 4px 0 0}
-.close{background:var(--olive);color:#fff;border-radius:16px;padding:16px;font-size:15.5px;line-height:1.7;margin-bottom:14px}
-.close b{color:#FFE680}
+/* 工作坊 */
+.ws{background:var(--olive);color:#fff;border-radius:18px;padding:18px 18px 16px;margin-bottom:14px}
+.ws .k{font-size:12.5px;font-weight:700;color:#FFE680;letter-spacing:.5px}
+.ws h2{color:#fff;margin:4px 0 8px;font-size:25px}
+.ws p{font-size:15px;line-height:1.7;margin:0}
+.ws-meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.ws-meta span{background:rgba(255,255,255,.16);border-radius:99px;padding:4px 10px;font-size:13px}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0}
+.steps li{position:relative;padding:0 0 12px 40px;font-size:14.5px;line-height:1.6}
+.steps li:before{counter-increment:s;content:counter(s);position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;background:var(--olive-soft);color:var(--olive);font-weight:900;display:grid;place-items:center}
+.steps li b{display:block;font-size:15.5px}
+.steps li small{color:var(--muted);font-size:12.5px}
+.chip.slot.on{background:var(--olive);border-color:var(--olive)}
+.chip.slot.on:before{content:"✓ "}
+.thanks{text-align:center;padding:8px 0 4px}
+.thanks .em{font-size:44px}
 .foot{font-size:11.5px;color:var(--muted);line-height:1.6;margin-top:18px;text-align:center}
+.err{color:var(--red);font-size:13.5px;margin-top:8px}
 </style>
 </head>
 <body>
-<div id="app"></div>
+
+<!-- 開場 -->
+<section id="intro" class="page">
+  <div class="kicker">社區組織與社區發展｜第二組 期末實作</div>
+  <h1>118巷<br>午餐生存戰</h1>
+  <p>12:10 下課，走到 118 巷口已經 <b>12:15</b>。<br>今天你一個人吃午餐，<b>13:10</b> 前要回到教室上課。</p>
+  <div class="card">
+    <ul class="howto">
+      <li><b>1</b><span><b style="all:unset;font-weight:700">點路面</b>就會走過去，人多的時候會走不快</span></li>
+      <li><b>2</b><span><b style="all:unset;font-weight:700">點店家</b>就走到隊伍最後面排隊：五九麵館、李記水餃、格瑞潘義大利麵、I'm Pasta</span></li>
+      <li><b>3</b><span>拿到餐之後還要<b style="all:unset;font-weight:700">找位子</b>，13:03 前要出發回教室</span></li>
+    </ul>
+  </div>
+  <p class="muted" style="font-size:14px">約 1 分半鐘。祝你吃得到午餐。</p>
+  <div class="spacer"></div>
+  <button class="primary" id="btn-start">走進 118 巷</button>
+</section>
+
+<!-- 遊戲 -->
+<section id="game" hidden>
+  <div class="stage" id="stage">
+    <canvas id="cv"></canvas>
+    <div class="hud">
+      <div class="hud-row">
+        <div class="clk" id="clk">12:15</div>
+        <div class="due"><b>13:10</b> 上課<br>13:03 前要出發</div>
+      </div>
+      <div class="tb"><i id="tbar"></i><s id="tleave"></s></div>
+      <div class="status" id="status">找店中</div>
+    </div>
+    <div class="toast" id="toast"><span></span></div>
+    <div class="hint" id="hint">↑ 點前面的路面往巷子裡走</div>
+    <div class="sheet" id="sheet" hidden></div>
+  </div>
+</section>
+
+<!-- 結束後 -->
+<section id="post" class="page" hidden></section>
+
 <script src="config.js"></script>
 <script>
 (function(){
 const C = window.LUNCH118, esc = C.esc;
-const app = document.getElementById('app');
-const DEADLINE = 60, WALK = 5, BACK = 7, WANT = 20; // 以 12:10 為 0 分；13:10 前回到教室
-const RESTAURANTS = C.SHOPS.filter(s => !s.light);
-const CVS = C.SHOPS.find(s => s.light) || C.SHOPS[C.SHOPS.length-1];
-let S;
+const $ = (id) => document.getElementById(id);
 
-function reset(){
-  S = { screen:'intro', round:0, t:0, shop:null, msg:'', extra:0, r1:null, r2:null, live:null, liveFromReal:{}, scorePosted:false,
-        form:{ shop:null, queue:null, seat:null } };
+/* ======================================================================
+   時間：以 12:10 為 0 分。12:15 走到巷口，13:03 前要離開，13:10 上課。
+   ====================================================================== */
+const START = 5, LEAVE = 53, DUE = 60, WANT = 20, BACK = 7;
+const RATE = { walk: 0.42, panel: 0, queue: 1.6, cook: 2.2, seat: 1.0, eat: 4.5, stand: 3 };
+const clockText = (t) => { const m = 10 + Math.floor(t); return (12 + Math.floor(m / 60)) + ':' + String(m % 60).padStart(2, '0'); };
+const rnd = (a, b) => a + Math.random() * (b - a);
+const irnd = (a, b) => Math.floor(rnd(a, b + 1));
+const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+const SHIRTS = ['#6C8EAD','#B85C5C','#7FA36B','#D9A441','#8B7BB5','#4F6D7A','#C77D9E','#5B8C85','#E07A5F','#3D405B','#A3B18A','#9C6644'];
+
+/* ======================================================================
+   巷子的世界
+   ====================================================================== */
+const WORLD_H = 2350;
+const cv = $('cv'), ctx = cv.getContext('2d');
+let W = 390, VH = 700, DPR = 1, LX = 88, RX = 302, camY = 0;
+let buildings = [], scooters = [], peds = [];
+
+function layout(){
+  LX = Math.round(Math.max(84, Math.min(112, W * 0.23)));
+  RX = W - LX;
+  C.SHOPS.forEach((s, i) => {
+    s.h = 210; s.top = WORLD_H - 470 - i * 400; s.cy = s.top + s.h / 2;
+    s.doorY = s.top + s.h - 38;
+    s.qx = s.side === 'L' ? LX + 38 : RX - 38;
+  });
+  buildings = [];
+  let fi = 0;
+  for (const side of ['L', 'R']){
+    const shops = C.SHOPS.filter(s => s.side === side).sort((a, b) => a.top - b.top);
+    let y = -40; const end = WORLD_H - 120;
+    for (const s of [...shops, { top: end, stop: true }]){
+      while (s.top - y > 60){
+        const h = Math.min(s.top - y - 6, 130 + ((fi * 53) % 70));
+        buildings.push({ side, top: y, h, label: C.FILLERS[fi % C.FILLERS.length], tone: fi % 3 }); fi++;
+        y += h + 6;
+      }
+      if (!s.stop){ buildings.push({ side, top: s.top, h: s.h, shop: s }); y = s.top + s.h + 6; }
+    }
+  }
+  // 停在巷子兩側的機車（店門口留空）
+  scooters = [];
+  for (const side of ['L', 'R']){
+    for (let y = 30; y < WORLD_H - 150; y += irnd(24, 34)){
+      const door = C.SHOPS.some(s => s.side === side && y > s.top + s.h - 80 && y < s.top + s.h + 10);
+      if (door || Math.random() < 0.22) continue;
+      scooters.push({ side, y, c: pick(['#E8E4DA','#3B3B3B','#C9473F','#5C7FA3','#D7C27A','#7E9B74','#F2F2F2']) });
+    }
+  }
 }
-function clock(t){ const m = 10 + Math.round(t); return (12 + Math.floor(m/60)) + ':' + String(m % 60).padStart(2,'0'); }
-function rand(a,b){ return a + Math.floor(Math.random()*(b-a+1)); }
-function go(screen){ S.screen = screen; render(); window.scrollTo(0,0); }
-
-/* ---------- 即時回報：抓最近 30 分鐘的回報 ---------- */
-async function loadLive(){
-  const live = {}; const real = {};
-  for (const s of C.SHOPS) live[s.id] = { queue:s.demo.queue, seat:s.demo.seat, n:0, last:null };
-  try{
-    const since = new Date(Date.now() - 30*60000).toISOString();
-    const rows = await C.api.list('select=kind,shop,queue,seat,created_at&kind=eq.report&created_at=gte.' + encodeURIComponent(since) + '&order=created_at.desc&limit=300');
-    const sum = C.summarize(rows);
-    for (const id in sum){ live[id] = sum[id]; real[id] = true; }
-  }catch(e){ /* 沒網路時用示範值 */ }
-  S.live = live; S.liveFromReal = real;
-  if (S.screen === 'r2pick') render();
+function lane(){ return { l: LX + 24, r: RX - 24 }; }
+function initPeds(){
+  peds = [];
+  const n = Math.round((RX - LX) * 0.36);
+  for (let i = 0; i < n; i++) peds.push(newPed(rnd(0, WORLD_H - 140)));
 }
-
-/* ---------- 共用元件 ---------- */
-function topbar(){
-  const pct = Math.min(100, S.t / DEADLINE * 100);
-  const label = S.round === 1 ? '第一輪｜一個人的 118 巷' : S.round === 2 ? '第二輪｜有社群的 118 巷' : '換你加入';
-  const clk = S.round ? `<div class="clock">${clock(S.t)}<small>13:10 前回教室</small></div>` : '';
-  return `<div class="top"><div class="top-row"><span class="badge">${label}</span>${clk}</div>
-    ${S.round ? `<div class="bar"><i style="width:${pct}%" class="${pct>75?'warn':''}"></i></div>` : ''}</div>`;
-}
-function stat(num, text){ return `<div class="stat"><b>${num}</b><span>${text}<br><span class="muted" style="font-size:12px">本組問卷（複選，n = 38）</span></span></div>`; }
-function choice(action, text, sub){ return `<button class="choice" data-act="${action}">${text}${sub?`<span class="sub">${sub}</span>`:''}</button>`; }
-
-/* ---------- 結算 ---------- */
-function finish(mode){
-  let back = BACK;
-  if (mode === 'takeaway'){ S.t += BACK; back = 0; }
-  const eat = Math.max(0, Math.min(WANT, DEADLINE - back - S.t));
-  const endT = S.t + eat + back;
-  const res = { eat, mode, shop:S.shop.name, endClock:clock(endT), spare:Math.max(0, DEADLINE - endT), late:S.t + back > DEADLINE };
-  if (S.round === 1){ S.r1 = res; go('r1result'); }
-  else { S.r2 = res; go('r2result'); }
-}
-const MODE_TEXT = { wait:'在店裡等別人吃完才坐下', takeaway:'外帶回教室，邊上課邊吃', stand:'站在巷子裡吃完', share:'在「歡迎併桌」的桌子坐下' };
-
-/* ---------- 畫面 ---------- */
-const screens = {
-  intro(){ return `
-    <div class="kicker">社區組織與社區發展｜第二組 期末實作</div>
-    <h1>118巷<br>午餐生存戰</h1>
-    <p class="lead">12:10 下課，13:10 前要回到教室。<br>你能好好吃完一頓 20 分鐘的午餐嗎？</p>
-    <div class="msg">① 先自己闖一次 118 巷<br>② 再帶著<b>社群資源</b>重來一次<br>③ 留下你的回報和心聲，大螢幕即時看得到</div>
-    <button class="primary" data-act="start">開始（約 2 分鐘）</button>`; },
-
-  r1pick(){ return `
-    <h2>你走到 118 巷口，人擠人。<br>看不出哪一家人比較少。</h2>
-    ${stat('76.3%','的同學覺得午間動線擁擠')}
-    <p class="muted">憑感覺選一家：</p>
-    <div class="shops">${C.SHOPS.map(s => `
-      <button class="shop" data-act="pick1" data-id="${s.id}"><span class="em">${s.emoji}</span><span class="nm">${esc(s.name)}</span><span class="q">排隊：<b>？</b></span></button>`).join('')}
-    </div>`; },
-
-  r1queue(){ const left = S.extra; const people = Math.max(4, Math.round(left/1.4)); return `
-    <h2>排了 10 分鐘。<br>前面還有 ${people} 個人。</h2>
-    <p>照這速度，大概還要 <b>${left} 分鐘</b>才點得到餐。</p>
-    ${stat('65.8%','的同學覺得等餐時間長')}
-    ${choice('stay', `繼續排（再 ${left} 分鐘）`, '都排這麼久了…')}
-    ${choice('switch', '換一家碰運氣', '走過去要 4 分鐘，不知道那家人多不多')}
-    ${choice('cvs', '放棄，改去便利商店', '吃飯糰也算一餐')}`; },
-
-  r1seat(){ return `
-    ${S.msg ? `<div class="msg">${esc(S.msg)}</div>` : ''}
-    <h2>${clock(S.t)} 終於拿到餐。<br>${S.shop.light ? '便利商店沒有座位，附近店家也' : '店裡'}一位難求。</h2>
-    <div class="quote">單人用餐的受訪者說：「周圍的人和自己沒有共通點。」——就算看到空位，也不好意思開口問能不能坐。</div>
-    ${stat('73.7%','的同學覺得難找座位')}
-    ${choice('wait', '在旁邊等別人吃完（約 8 分鐘）')}
-    ${choice('takeaway', '外帶回教室吃', '走回去 7 分鐘，邊上課邊吃')}
-    ${choice('stand', '站在巷子裡吃')}`; },
-
-  r1result(){ const r = S.r1; return `
-    <p class="muted" style="margin-top:8px">第一輪結果</p>
-    <div class="big ${r.eat < 12 ? 'bad' : ''}">${r.eat > 0 ? `只吃了 ${r.eat} 分鐘` : '沒時間吃'}</div>
-    <p>${r.late ? '而且<b>遲到了</b>。' : `${r.endClock} 回到教室。`}</p>
-    <div class="path">你選了 ${esc(r.shop)}，最後${MODE_TEXT[r.mode]}。</div>
-    ${stat('50.0%','的同學覺得買完餐後，吃飯時間不足')}
-    <p>這不是你一個人的問題。<b>大家都在各自想辦法，解決同一件事。</b></p>
-    <button class="primary" data-act="round2">帶著社群資源，再來一次 →</button>`; },
-
-  r2intro(){ return `
-    <h2>同一天，同一條巷子。<br>這次，118 巷多了…</h2>
-    <div class="tools">
-      <div class="tool" style="animation-delay:.1s"><span class="ic">📖</span><div><b>店家小手冊</b><span>長期整理各家內用座位、出餐速度、什麼時候人最多</span></div></div>
-      <div class="tool" style="animation-delay:.45s"><span class="ic">📡</span><div><b>QR 即時回報</b><span>在巷口的同學掃碼回報排隊和座位，你出發前先看</span></div></div>
-      <div class="tool" style="animation-delay:.8s"><span class="ic">🪧</span><div><b>併桌暗號</b><span>桌上放著「歡迎併桌，一起吃飯不尷尬」的桌牌</span></div></div>
-    </div>
-    <p class="muted">這些資訊原本只在熟人圈和限時動態裡流動，現在大家都看得到。</p>
-    <button class="primary" data-act="r2pick">走進巷口 →</button>`; },
-
-  r2pick(){
-    if (!S.live) return `<h2>正在讀取即時回報…</h2><p class="muted">連線中</p>`;
-    return `
-    <h2>先掃一下即時回報，<br>再決定去哪一家。</h2>
-    <div class="shops info">${C.SHOPS.map(s => {
-      const L = S.live[s.id]; const q = C.QUEUE_LEVELS[L.queue];
-      const src = S.liveFromReal[s.id] ? `${L.n} 筆回報・${C.ago(L.last)}` : '示範資料';
-      const seat = L.seat == null ? '' : `・${C.SEAT_LEVELS[L.seat]}`;
-      return `<button class="shop" data-act="pick2" data-id="${s.id}">
-        <span class="em">${s.emoji}</span>
-        <span class="nm">${esc(s.name)}</span>
-        <span class="wait">約<b>${q.min}</b>分鐘</span>
-        <span class="line">📖 ${esc(s.typical)}</span>
-        <span class="line">📡 現在 <span class="lv lv${L.queue}">${q.label}</span>${seat}　<span style="opacity:.75">${src}</span></span>
-      </button>`; }).join('')}
-    </div>
-    <p class="muted" style="font-size:13px">📡 的資料來自大家剛剛的回報，你等一下也可以回報給下一位。</p>`; },
-
-  r2seat(){ return `
-    <h2>${clock(S.t)} 拿到餐了。<br>${S.shop.light ? '便利商店沒座位，隔壁店' : '店裡'}還是滿的——</h2>
-    <div class="msg">但角落有一桌，放著一張桌牌：<br><b style="font-size:17px">🪧「歡迎併桌，一起吃飯不尷尬」</b></div>
-    ${choice('share', '拿著餐坐過去', '對方抬頭：「坐吧，我也一個人。」')}
-    ${choice('takeaway', '還是外帶回教室好了')}`; },
-
-  r2result(){ const a = S.r1, b = S.r2; const more = b.eat - a.eat; const mx = Math.max(WANT, a.eat, b.eat);
-    return `
-    <p class="muted" style="margin-top:8px">第二輪結果</p>
-    <div class="big">${more > 0 ? `多吃了 ${more} 分鐘` : `吃了 ${b.eat} 分鐘`}</div>
-    <p>${b.endClock} 回到教室${b.spare > 0 ? `，還多了 ${b.spare} 分鐘可以休息` : ''}。</p>
-    <div class="cmp">
-      <div class="cmp-row"><span>一個人</span><span class="track"><span class="fill" style="background:#C9B97A" data-w="${a.eat/mx*100}"></span></span><span class="v">${a.eat} 分</span></div>
-      <div class="cmp-row"><span>有社群</span><span class="track"><span class="fill" style="background:var(--olive)" data-w="${b.eat/mx*100}"></span></span><span class="v">${b.eat} 分</span></div>
-      <div class="muted" style="font-size:12px;margin-top:4px">吃飯時間（目標 20 分鐘）</div>
-    </div>
-    <p>差別不是你變聰明了，<b>是資訊和互助不再只停在熟人圈。</b></p>
-    <button class="primary" data-act="join">換你加入 →</button>`; },
-
-  join(){ const f = S.form; return `
-    <h2>你剛剛用到的資訊，<br>都來自別人的分享。</h2>
-    <p class="muted">換你留一筆，大螢幕會即時出現。</p>
-    <div class="panel">
-      <h3>📡 幫下一位同學回報</h3>
-      <div class="hint">想像你現在站在 118 巷口（示範用）</div>
-      <div class="lbl">哪一家？</div>
-      <div class="chips">${C.SHOPS.map(s => `<button class="chip ${f.shop===s.id?'on':''}" data-act="f-shop" data-v="${s.id}">${s.emoji} ${esc(s.name)}</button>`).join('')}</div>
-      <div class="lbl">排隊</div>
-      <div class="chips">${C.QUEUE_LEVELS.map((q,i) => `<button class="chip ${f.queue===i?'on':''}" data-act="f-queue" data-v="${i}">${q.label}</button>`).join('')}</div>
-      <div class="lbl">座位</div>
-      <div class="chips">${C.SEAT_LEVELS.map((q,i) => `<button class="chip ${f.seat===i?'on':''}" data-act="f-seat" data-v="${i}">${q}</button>`).join('')}</div>
-      <button class="send" data-act="send-report" ${f.shop==null||f.queue==null||f.sentReport?'disabled':''}>${f.sentReport?'已回報':'送出回報'}</button><span id="rep-st">${f.sentReport?'<span class="ok">✓ 大螢幕看得到了</span>':''}</span>
-    </div>
-    <div class="panel">
-      <h3>🗒️ 線上互動白板</h3>
-      <div class="hint">你中午在 118 巷最崩潰的瞬間，或一個避開人潮的秘訣？（匿名，60 字內）</div>
-      <textarea id="note" maxlength="60" placeholder="例如：12:40 以後再去，人少一半">${esc(f.noteDraft||'')}</textarea>
-      <span class="count" id="cnt">${(f.noteDraft||'').length}/60</span>
-      <button class="send" data-act="send-note" ${f.notes>=3?'disabled':''}>貼上白板</button><span id="note-st">${f.notes?`<span class="ok">✓ 已貼 ${f.notes} 張</span>`:''}</span>
-    </div>
-    <button class="primary" data-act="end">看我們的後續行動 →</button>`; },
-
-  end(){ return `
-    <div class="kicker" style="margin-top:14px">第二組的後續行動</div>
-    <h2 style="margin-top:4px">從「看見彼此」到<br>「成員自己接手」</h2>
-    <div class="tl">
-      <div class="st"><div class="ph">前期｜已完成</div><div class="t">互動白板</div><div class="d">讓路過的同學發現：原來大家煩惱的是同一件事</div><span class="tag">看見共同處境</span></div>
-      <div class="st"><div class="ph">中期｜已完成</div><div class="t">街頭實體互動（擾動）</div><div class="d">在排隊人潮中直接互動，把個人抱怨變成公開的討論</div><span class="tag">看見共同處境</span></div>
-      <div class="st next"><div class="ph">後期 ①</div><div class="t">📖 店家小手冊</div><div class="d">座位和裝潢不太會變，先整理長期資訊，發在學生常用的版上</div><span class="tag">跨圈層資訊共享</span></div>
-      <div class="st next"><div class="ph">後期 ②</div><div class="t">📡 QR 即時回報</div><div class="d">每天會變的排隊與座位，由在巷口的同學回報（你剛剛用過）</div><span class="tag">跨圈層資訊共享</span></div>
-      <div class="st next"><div class="ph">後期 ③</div><div class="t">🪧 併桌暗號</div><div class="d">本組先當樁腳示範、邀人加入，把熟人間的佔位與讓位延伸到陌生人之間</div><span class="tag">互助走出熟人圈</span></div>
-      <div class="st next"><div class="ph">後期 ④</div><div class="t">🗺️ 線上共編</div><div class="d">把小手冊和回報交給成員自己維護，本組退到支持角色</div><span class="tag">成員自行發起</span></div>
-    </div>
-    <div class="close">我們不替同學解決排隊，<br>而是<b>整理、串連既有的資源</b>，<br>讓 118 巷的午餐人潮，慢慢變成「我們」。</div>
-    <button class="primary" data-act="again">再玩一次</button>
-    <a class="ghost" href="board.html" style="text-align:center;text-decoration:none">看大螢幕的即時白板</a>
-    <div class="foot">遊戲中的排隊與座位時間為示意；百分比來自本組問卷（複選，n = 38）。<br>社區組織與社區發展｜第二組　吳仲珩、高慶翔、章瑪娜、劉昱麟、劉書翔</div>`; },
-};
-
-/* ---------- 動作 ---------- */
-const actions = {
-  start(){ S.round = 1; S.t = WALK; go('r1pick'); },
-  pick1(el){
-    S.shop = C.shopById(el.dataset.id); S.msg = '';
-    if (S.shop.light){ S.t += S.shop.r1Queue + S.shop.cook; S.msg = '便利商店結帳也在排，買了飯糰和茶。'; go('r1seat'); return; }
-    const total = S.shop.r1Queue + rand(0,3);
-    S.t += 10; S.extra = total - 10; go('r1queue');
-  },
-  stay(){ S.t += S.extra + S.shop.cook; go('r1seat'); },
-  switch(){
-    const others = RESTAURANTS.filter(s => s.id !== S.shop.id);
-    const o = others[rand(0, others.length-1)]; const q = o.r1Queue + rand(-2,2);
-    S.t += 4 + q + o.cook; S.shop = o; S.msg = `換到${o.name}，結果也排了 ${q} 分鐘。`; go('r1seat');
-  },
-  cvs(){ S.t += 3 + CVS.r1Queue + CVS.cook; S.shop = CVS; S.msg = '改去便利商店，結帳也在排，買了飯糰。'; go('r1seat'); },
-  wait(){ S.t += 8; finish('wait'); },
-  takeaway(){ finish('takeaway'); },
-  stand(){ finish('stand'); },
-  round2(){ S.round = 2; S.t = WALK; S.shop = null; go('r2intro'); loadLive(); },
-  r2pick(){ go('r2pick'); },
-  pick2(el){
-    S.shop = C.shopById(el.dataset.id);
-    const L = S.live[S.shop.id];
-    S.t += C.QUEUE_LEVELS[L.queue].min + S.shop.cook;
-    go('r2seat');
-  },
-  share(){ S.t += 1; finish('share'); },
-  join(){ S.round = 3; go('join'); },
-  'f-shop'(el){ S.form.shop = el.dataset.v; keepNote(); render(); },
-  'f-queue'(el){ S.form.queue = +el.dataset.v; keepNote(); render(); },
-  'f-seat'(el){ S.form.seat = +el.dataset.v; keepNote(); render(); },
-  async 'send-report'(el){
-    const f = S.form; el.disabled = true; keepNote();
-    try{ await C.api.add({ kind:'report', shop:f.shop, queue:f.queue, seat:f.seat, sid:C.sid }); f.sentReport = true; render(); }
-    catch(e){ el.disabled = false; document.getElementById('rep-st').innerHTML = '<span class="err">網路不穩，再按一次</span>'; }
-  },
-  async 'send-note'(el){
-    const ta = document.getElementById('note'); const v = ta.value.trim().slice(0,60);
-    if (!v){ ta.focus(); return; }
-    el.disabled = true;
-    try{ await C.api.add({ kind:'note', note:v, sid:C.sid }); S.form.notes = (S.form.notes||0) + 1; S.form.noteDraft = ''; render(); }
-    catch(e){ el.disabled = false; document.getElementById('note-st').innerHTML = '<span class="err">網路不穩，再按一次</span>'; }
-  },
-  end(){ S.round = 0; go('end'); },
-  again(){ reset(); go('intro'); },
-};
-function keepNote(){ const ta = document.getElementById('note'); if (ta) S.form.noteDraft = ta.value; }
-
-function postScore(){
-  if (S.scorePosted || !S.r1 || !S.r2) return; S.scorePosted = true;
-  C.api.add({ kind:'score', minutes_saved: Math.max(-90, Math.min(90, S.r2.eat - S.r1.eat)), sid:C.sid }).catch(()=>{});
+function newPed(y){
+  const L = lane();
+  return { x0: rnd(L.l + 4, L.r - 4), x: 0, y, vy: (Math.random() < 0.5 ? -1 : 1) * rnd(20, 46), ph: rnd(0, 6.28), c: pick(SHIRTS) };
 }
 
-function render(){
-  const body = screens[S.screen]();
-  app.innerHTML = (S.screen === 'intro' || S.screen === 'end' ? '' : topbar()) + `<div class="screen">${body}</div>`;
-  if (S.screen === 'r2result'){ postScore(); requestAnimationFrame(() => setTimeout(() => app.querySelectorAll('.fill').forEach(f => f.style.width = f.dataset.w + '%'), 60)); }
-  const ta = document.getElementById('note');
-  if (ta) ta.addEventListener('input', () => { document.getElementById('cnt').textContent = ta.value.length + '/60'; });
+function resize(){
+  const st = $('stage').getBoundingClientRect();
+  W = st.width; VH = st.height; DPR = Math.min(2, window.devicePixelRatio || 1);
+  cv.width = Math.round(W * DPR); cv.height = Math.round(VH * DPR);
+  layout();
+  if (G){ const L = lane(); G.p.x = Math.min(L.r, Math.max(L.l, G.p.x)); }
 }
-app.addEventListener('click', e => {
-  const el = e.target.closest('[data-act]'); if (!el || el.disabled) return;
-  const fn = actions[el.dataset.act]; if (fn) fn(el);
+
+/* ======================================================================
+   遊戲狀態
+   ====================================================================== */
+let G = null, raf = 0, lastTs = 0;
+function newGame(){
+  C.SHOPS.forEach(s => { s.q = irnd(s.queue[0], s.queue[1]); });
+  G = {
+    T: START, phase: 'walk', p: { x: W / 2, y: WORLD_H - 70, tx: null, ty: null, shop: null },
+    rec: { walked: 0, queued: 0, cooked: 0, seat_wait: 0, ate: 0 },
+    shop: null, ahead: 0, behind: 0, cookLeft: 0, tables: null, seatAcc: 0, forced: false,
+    warned: false, slowHintAt: -99, thoughtAt: 0, thoughtI: 0, eventDone: false, eventAt: 0,
+    switched: 0, shared: false, outcome: null, moved: false, tap: null, now: 0,
+  };
+  camY = WORLD_H - VH;
+  initPeds();
+}
+
+function toast(msg, ms){
+  const t = $('toast'); t.firstElementChild.textContent = msg; t.classList.add('show');
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), ms || 2600);
+}
+function setStatus(s){ $('status').textContent = s; }
+
+/* ======================================================================
+   點擊：走路或走到店家排隊
+   ====================================================================== */
+cv.addEventListener('pointerdown', (e) => {
+  if (!G || G.phase !== 'walk') return;
+  const r = cv.getBoundingClientRect();
+  const x = e.clientX - r.left, y = e.clientY - r.top + camY;
+  const L = lane();
+  let shop = null;
+  for (const s of C.SHOPS){
+    const inBlock = (s.side === 'L' ? x < LX + 8 : x > RX - 8) && y > s.top && y < s.top + s.h;
+    const inQueue = Math.abs(x - s.qx) < 26 && y > s.doorY - 10 && y < tailY(s, s.q) + 24;
+    if (inBlock || inQueue){ shop = s; break; }
+  }
+  if (shop){ G.p.shop = shop; G.p.tx = shop.qx + (shop.side === 'L' ? 4 : -4); G.p.ty = tailY(shop, shop.q); }
+  else { G.p.shop = null; G.p.tx = Math.min(L.r, Math.max(L.l, x)); G.p.ty = Math.min(WORLD_H - 40, Math.max(30, y)); }
+  G.tap = { x: G.p.tx, y: G.p.ty, t: G.now };
+  if (!G.moved){ G.moved = true; $('hint').hidden = true; }
 });
-reset(); render();
+function tailY(s, n){ return s.doorY + 20 + Math.ceil(n) * 17; }
+
+/* ======================================================================
+   面板（底部 sheet）
+   ====================================================================== */
+const sheet = $('sheet');
+function showSheet(html){ sheet.innerHTML = html; sheet.hidden = false; }
+function hideSheet(){ sheet.hidden = true; sheet.innerHTML = ''; }
+sheet.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-a]'); if (!b || !G) return;
+  const fn = sheetActions[b.dataset.a]; if (fn) fn(b);
+});
+
+function arriveShop(s){
+  G.phase = 'panel'; G.shop = s; G.p.tx = null;
+  const n = Math.round(s.q);
+  if (s.light){
+    showSheet(`<h3>🏪 ${esc(s.name)}</h3>
+      <div class="sub">結帳排了 ${n} 個人，沒有內用座位，只能買個飯糰站著吃。</div>
+      <div class="btns"><button data-a="leave">再看看別家</button><button class="go" data-a="join">買飯糰就好</button></div>`);
+    return;
+  }
+  const look = Math.random() < 0.75 ? '從門口看進去：<b>座位全滿</b>' : '從門口看進去：<b>好像有一兩個空位</b>';
+  showSheet(`<h3>${esc(s.name)}</h3>
+    <div class="sub">${look}。不知道出餐快不快，也不知道前面的人點了幾份。</div>
+    <div class="facts"><div class="fact"><b>${n} 人</b><span>正在排隊</span></div><div class="fact"><b>？分鐘</b><span>要等多久</span></div></div>
+    <div class="btns"><button data-a="leave">再看看別家</button><button class="go" data-a="join">排這家</button></div>`);
+}
+const sheetActions = {
+  leave(){ hideSheet(); G.phase = 'walk'; nudgeAway(); G.p.shop = null; G.shop = null; setStatus('找店中'); },
+  join(){
+    const s = G.shop;
+    G.ahead = s.q; G.behind = 0; G.phase = 'queue'; G.eventDone = false;
+    G.eventAt = rnd(0.25, 0.6) * s.q; G.thoughtAt = 0;
+    setStatus('排隊中｜' + s.name);
+    showSheet(`<h3>排隊中｜${esc(s.name)}</h3>
+      <div class="big-n"><span id="q-ahead">${Math.ceil(G.ahead)}</span><small>人在你前面</small></div>
+      <div class="sub" id="q-behind" style="margin:4px 0 0">後面還沒有人</div>
+      <div class="thought" id="q-th"></div>
+      <div class="btns"><button data-a="quit">不排了，換一家</button></div>`);
+  },
+  quit(){
+    const s = G.shop; s.q = Math.max(1, G.ahead + G.behind); G.switched++;
+    hideSheet(); G.phase = 'walk'; nudgeAway(); G.shop = null; G.p.shop = null;
+    setStatus('找店中'); toast('剛剛排的時間都白費了…');
+  },
+  takeaway(){ endGame('takeaway'); },
+  seat(b){
+    const ti = +b.dataset.t, si = +b.dataset.s; const tb = G.tables[ti];
+    if (tb.seats[si] !== 0) return;
+    const strangers = tb.seats.filter(v => v === 1).length;
+    if (strangers === 0){ sitDown(ti, si); return; }
+    G.phase = 'panel'; G.pending = { ti, si };
+    showSheet(`<h3>這桌坐著 ${strangers} 個不認識的人</h3>
+      <div class="sub">要開口問能不能坐嗎？</div>
+      <div class="btns"><button data-a="noask">算了，再等等</button><button class="go" data-a="ask">「請問這裡有人坐嗎？」</button></div>`);
+  },
+  ask(){
+    const { ti, si } = G.pending; G.shared = true;
+    toast('對方抬頭：「沒有，坐吧。」', 2200);
+    sitDown(ti, si);
+  },
+  noask(){ const { ti, si } = G.pending; const t = G.tables[ti]; G.phase = 'seat'; seatSheet(); if (t.seats[si] === 0){ takeSeat(t, si); renderSeats(); } toast('你猶豫的時候，那個位子被別人坐走了。'); },
+};
+function nudgeAway(){ const s = G.p.shop || G.shop; if (s) G.p.x += s.side === 'R' ? -34 : 34; const L = lane(); G.p.x = Math.min(L.r, Math.max(L.l, G.p.x)); }
+
+/* ---------- 座位 ---------- */
+function makeTables(s){
+  return s.tables.map(cap => ({ cap, seats: Array.from({ length: cap }, () => 1), cols: Array.from({ length: cap }, () => pick(SHIRTS)) }));
+}
+function renderSeats(){
+  if (G.phase !== 'seat') return;
+  const html = G.tables.map((t, ti) => `<div class="table"><div class="lb">${t.cap} 人桌</div><div class="seats">${t.seats.map((v, si) =>
+    v === 0 ? `<button class="seat free" data-a="seat" data-t="${ti}" data-s="${si}">空</button>` :
+    v === 2 ? `<span class="seat me">你</span>` :
+    v === 3 ? `<span class="seat gone"></span>` :
+    `<span class="seat occ" style="--c:${t.cols[si]}"></span>`).join('')}</div></div>`).join('');
+  const box = $('tables'); if (box) box.innerHTML = html;
+}
+function seatSheet(){
+  showSheet(`<h3>拿到餐了！店裡一位難求</h3>
+    <div class="sub">空位（綠色虛線）一出現就要點，不然會被後面的人坐走。</div>
+    <div class="tables" id="tables"></div>
+    <div class="btns"><button data-a="takeaway">不等了，外帶回教室</button></div>`);
+  renderSeats();
+}
+function startSeat(){
+  G.phase = 'seat'; G.tables = makeTables(G.shop); G.seatAcc = 0;
+  setStatus('拿到餐了，找位子');
+  seatSheet();
+}
+function seatTick(dm){
+  G.seatAcc += dm;
+  while (G.seatAcc >= 0.5){
+    G.seatAcc -= 0.5;
+    let changed = false;
+    G.tables.forEach(t => t.seats.forEach((v, i) => {
+      if (v === 1 && Math.random() < 0.018){ t.seats[i] = 0; changed = true; }
+      else if (v === 0 && Math.random() < 0.3){ takeSeat(t, i); changed = true; }
+    }));
+    // 等太久還是會空出一個要併桌的位子
+    if (G.rec.seat_wait > 6 && !G.tables.some(t => t.seats.includes(0)) && Math.random() < 0.5){
+      const t = G.tables.find(t => t.cap >= 4) || G.tables[0]; t.seats[t.seats.length - 1] = 0; changed = true;
+    }
+    if (changed) renderSeats();
+  }
+}
+function takeSeat(t, i){
+  t.seats[i] = 3;
+  setTimeout(() => { if (t.seats[i] === 3){ t.seats[i] = 1; t.cols[i] = pick(SHIRTS); renderSeats(); } }, 700);
+}
+function sitDown(ti, si){
+  G.tables[ti].seats[si] = 2; G.phase = 'eat';
+  setStatus('吃飯中');
+  showSheet(`<h3>開動！</h3>
+    <div class="sub">想好好吃 20 分鐘，但 13:03 一到就得出發回教室。</div>
+    <div class="pbar"><i id="eatbar" style="width:0"></i></div>
+    <div class="sub" id="eattxt">吃了 0 分鐘</div>`);
+}
+
+/* ======================================================================
+   主迴圈
+   ====================================================================== */
+const THOUGHTS = ['下午還有課……', '這隊伍是不是都沒在動？', '要不要換一家？可是都排這麼久了', '後面又來了一大群人', '不知道哪一家比較快，也沒有人可以問'];
+
+function step(dt){
+  G.now += dt;
+  const rate = RATE[G.phase] || 0;
+  const dm = dt * rate; // 遊戲分鐘
+  G.T += dm;
+
+  // 其他店的隊伍一直在變
+  for (const s of C.SHOPS){
+    if (G.phase === 'queue' && s === G.shop) continue;
+    const mu = 1 / s.serve, lam = mu * (G.T < 36 ? 1.07 : 0.7);
+    s.q = Math.min(24, Math.max(s.light ? 1 : 3, s.q + dm * (lam - mu)));
+  }
+  // 路人
+  const L = lane();
+  for (const p of peds){
+    p.y += p.vy * dt; p.x = p.x0 + Math.sin(G.now * 1.3 + p.ph) * 5;
+    if (p.y < -20){ p.y = WORLD_H - 130; p.x0 = rnd(L.l, L.r); }
+    if (p.y > WORLD_H - 125){ p.y = -15; p.x0 = rnd(L.l, L.r); }
+  }
+
+  if (G.phase === 'walk'){
+    G.rec.walked += dm;
+    const P = G.p;
+    if (P.tx != null){
+      const dx = P.tx - P.x, dy = P.ty - P.y, d = Math.hypot(dx, dy);
+      // 人越多走越慢
+      let near = 0;
+      for (const q of peds) if (Math.abs(q.y - P.y) < 22 && Math.abs(q.x - P.x) < 20) near++;
+      for (const s of C.SHOPS) if (Math.abs(P.x - s.qx) < 18 && P.y > s.doorY && P.y < tailY(s, s.q)) near++;
+      const f = Math.max(0.2, 1 / (1 + 0.6 * near));
+      if (f < 0.5 && G.now - G.slowHintAt > 6){ G.slowHintAt = G.now; toast(pick(['人好多，走不過去……', '前面的人停下來看菜單，卡住了', '機車停滿兩邊，只剩中間一條縫'])); }
+      const sp = 118 * f * dt;
+      if (d <= sp + 1){ P.x = P.tx; P.y = P.ty; P.tx = null; if (P.shop){ arriveShop(P.shop); } }
+      else { P.x += dx / d * sp; P.y += dy / d * sp; }
+      // 隊伍尾巴往後長的時候，目標跟著移動
+      if (P.shop && P.tx != null) P.ty = tailY(P.shop, P.shop.q);
+    }
+    if (!G.moved && G.now > 4) $('hint').textContent = '↑ 店家在巷子裡面，往上走';
+  }
+  else if (G.phase === 'queue'){
+    G.rec.queued += dm;
+    const s = G.shop;
+    G.ahead -= dm / s.serve;
+    G.behind += dm / s.serve * (G.T < 36 ? 1.15 : 0.7);
+    if (!G.eventDone && G.ahead <= G.eventAt && G.ahead > 2){
+      G.eventDone = true; G.ahead += 3;
+      toast('前面那位同學一次幫 3 個朋友點餐。他們有人先來排；你只有一個人。', 3600);
+    }
+    if (G.now - G.thoughtAt > 2.4){ G.thoughtAt = G.now; const el = $('q-th'); if (el) el.textContent = THOUGHTS[G.thoughtI++ % THOUGHTS.length]; }
+    const a = $('q-ahead'); if (a) a.textContent = Math.max(0, Math.ceil(G.ahead));
+    const b = $('q-behind'); if (b) b.textContent = G.behind >= 1 ? `後面又排了 ${Math.floor(G.behind)} 個人` : '後面還沒有人';
+    if (G.ahead <= 0){
+      s.q = G.behind;
+      if (s.light){ G.phase = 'stand'; setStatus('站在店門口吃飯糰'); showSheet(`<h3>買到飯糰了</h3><div class="sub">沒有座位，站在店門口吃。</div><div class="pbar"><i id="eatbar" style="width:0"></i></div><div class="sub" id="eattxt">吃了 0 分鐘</div>`); }
+      else { G.phase = 'cook'; G.cookLeft = s.cook + rnd(0, 2); setStatus('點好了，等叫號'); showSheet(`<h3>點好了，等叫號……</h3><div class="sub">廚房出餐中。旁邊等餐的人站滿了門口。</div><div class="pbar"><i id="cookbar" style="width:0"></i></div>`); G.cookTotal = G.cookLeft; }
+    }
+  }
+  else if (G.phase === 'cook'){
+    G.rec.cooked += dm; G.cookLeft -= dm;
+    const cb = $('cookbar'); if (cb) cb.style.width = Math.min(100, (1 - G.cookLeft / G.cookTotal) * 100) + '%';
+    if (G.cookLeft <= 0) startSeat();
+  }
+  else if (G.phase === 'seat'){
+    G.rec.seat_wait += dm; seatTick(dm);
+  }
+  else if (G.phase === 'eat' || G.phase === 'stand'){
+    G.rec.ate += dm;
+    const cap = G.phase === 'stand' ? 10 : WANT;
+    const eb = $('eatbar'); if (eb) eb.style.width = Math.min(100, G.rec.ate / WANT * 100) + '%';
+    const et = $('eattxt'); if (et) et.textContent = `吃了 ${Math.floor(G.rec.ate)} 分鐘`;
+    if (G.rec.ate >= cap){ G.rec.ate = cap; endGame(G.phase === 'stand' ? 'cvs' : 'seated'); return; }
+  }
+
+  // 時間壓力
+  if (!G.warned && G.T >= 45 && ['walk','queue','cook','panel'].includes(G.phase) && G.rec.ate === 0){ G.warned = true; toast('12:55 了！再拿不到餐就來不及吃了', 3000); }
+  if (G.T >= LEAVE && !G.ended){
+    if (G.phase === 'eat') return endGame('seated');
+    if (G.phase === 'stand') return endGame('cvs');
+    if (G.phase === 'seat') return endGame('walkeat');
+    if (G.phase !== 'panel' || !G.tables) return endGame('hungry');
+  }
+}
+
+/* ======================================================================
+   畫圖
+   ====================================================================== */
+function rr(x, y, w, h, r){ ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, w, h, r) : ctx.rect(x, y, w, h); }
+function person(x, y, c, r){
+  r = r || 8;
+  ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.beginPath(); ctx.ellipse(x + 1.5, y + 2.5, r, r * 0.8, 0, 0, 6.283); ctx.fill();
+  ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x, y, r, 0, 6.283); ctx.fill();
+  ctx.fillStyle = '#2b2118'; ctx.beginPath(); ctx.arc(x, y - 0.5, r * 0.47, 0, 6.283); ctx.fill();
+}
+function draw(){
+  const P = G.p;
+  const target = Math.min(WORLD_H - VH, Math.max(0, P.y - VH * 0.6));
+  camY += (target - camY) * 0.12;
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  ctx.clearRect(0, 0, W, VH);
+  ctx.save(); ctx.translate(0, -camY);
+  const top = camY - 50, bot = camY + VH + 50;
+
+  // 巷子路面
+  ctx.fillStyle = '#C9C1AC'; ctx.fillRect(LX, top, RX - LX, bot - top);
+  ctx.fillStyle = 'rgba(0,0,0,.05)';
+  for (let y = Math.floor(top / 90) * 90; y < bot; y += 90){ ctx.fillRect(LX + 30 + ((y / 90) % 3) * 40, y + 20, 60, 3); }
+  // 人孔蓋
+  for (let y = 300; y < WORLD_H - 200; y += 520){ if (y < top || y > bot) continue; ctx.fillStyle = '#9C9480'; ctx.beginPath(); ctx.arc((LX + RX) / 2 + 20, y, 13, 0, 6.283); ctx.fill(); ctx.strokeStyle = '#857D69'; ctx.lineWidth = 2; ctx.stroke(); }
+
+  // 巷口
+  const ey = WORLD_H - 120;
+  if (ey < bot){
+    ctx.fillStyle = '#5B5649'; ctx.fillRect(0, ey, W, 140);
+    ctx.fillStyle = '#EDE8DA';
+    for (let x = 10; x < W; x += 26) ctx.fillRect(x, ey + 34, 14, 52);
+    ctx.fillStyle = '#2C5AA0'; rr(14, ey - 46, 62, 30, 5); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.font = '900 16px "Noto Sans TC",sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('118巷', 45, ey - 31);
+    ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.font = '700 13px "Noto Sans TC",sans-serif';
+    ctx.fillText('↓ 從學校走來', W / 2, ey + 112);
+  }
+
+  // 建築與店面
+  for (const b of buildings){
+    if (b.top + b.h < top || b.top > bot) continue;
+    const x = b.side === 'L' ? 0 : RX, w = LX;
+    if (b.shop){
+      const s = b.shop;
+      ctx.fillStyle = '#EFE6CF'; ctx.fillRect(x, b.top, w, b.h);
+      // 遮雨棚
+      const ax = b.side === 'L' ? LX - 16 : RX;
+      ctx.fillStyle = s.color; ctx.fillRect(ax, b.top + 6, 16, b.h - 12);
+      ctx.fillStyle = 'rgba(255,255,255,.35)';
+      for (let y = b.top + 6; y < b.top + b.h - 6; y += 16) ctx.fillRect(ax, y, 16, 8);
+      // 門
+      ctx.fillStyle = '#3B3426';
+      ctx.fillRect(b.side === 'L' ? LX - 6 : RX, s.doorY - 18, 6, 36);
+      // 招牌
+      const cx = b.side === 'L' ? (LX - 16) / 2 : RX + 16 + (W - RX - 16) / 2;
+      const sw = LX - 24;
+      ctx.fillStyle = s.color; rr(cx - sw / 2, s.top + 26, sw, 74, 8); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      const f1 = Math.min(17, (sw - 6) / Math.max(2.2, s.short[0].length * 0.95));
+      const f2 = Math.min(15, (sw - 6) / Math.max(2.2, s.short[1].length * 0.95));
+      ctx.font = `900 ${f1}px "Noto Sans TC",sans-serif`; ctx.fillText(s.short[0], cx, s.top + 50);
+      ctx.font = `700 ${f2}px "Noto Sans TC",sans-serif`; ctx.fillText(s.short[1], cx, s.top + 76);
+      // 店內的人（從窗戶看進去）
+      for (let i = 0; i < 6; i++){
+        const px = cx + ((i % 3) - 1) * 18, py = s.top + 122 + Math.floor(i / 3) * 22;
+        person(px, py, SHIRTS[(i * 5 + s.id.length) % SHIRTS.length], 6);
+      }
+    } else {
+      const tones = ['#D8CFB6', '#CFC5AA', '#E0D8C2'];
+      ctx.fillStyle = tones[b.tone]; ctx.fillRect(x + 2, b.top, w - 4, b.h);
+      ctx.fillStyle = 'rgba(0,0,0,.08)'; ctx.fillRect(b.side === 'L' ? LX - 8 : RX + 2, b.top, 6, b.h);
+      ctx.fillStyle = 'rgba(47,42,28,.45)'; ctx.font = '500 12px "Noto Sans TC",sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(b.label, x + w / 2, b.top + b.h / 2);
+    }
+  }
+  // 巷子外的黑暗
+  if (top < 0){ ctx.fillStyle = '#3A3529'; ctx.fillRect(0, top, W, -top); }
+
+  // 機車
+  for (const m of scooters){
+    if (m.y < top || m.y > bot) continue;
+    const x = m.side === 'L' ? LX + 3 : RX - 17;
+    ctx.fillStyle = 'rgba(0,0,0,.18)'; rr(x + 2, m.y + 2, 14, 26, 6); ctx.fill();
+    ctx.fillStyle = m.c; rr(x, m.y, 14, 26, 6); ctx.fill();
+    ctx.fillStyle = '#2b2b2b'; rr(x + 3, m.y + 8, 8, 11, 3); ctx.fill();
+  }
+
+  // 排隊人龍
+  for (const s of C.SHOPS){
+    const inQ = (G.phase === 'queue' || G.phase === 'cook') && s === G.shop;
+    const ahead = inQ ? Math.max(0, Math.ceil(G.ahead)) : 0;
+    const total = inQ ? ahead + 1 + Math.floor(G.behind) : Math.round(s.q);
+    const shown = Math.min(total, 22);
+    for (let i = 0; i < shown; i++){
+      const y = s.doorY + 20 + i * 17;
+      if (y < top || y > bot) continue;
+      if (inQ && i === ahead) continue;
+      const jx = ((i * 7) % 5) - 2;
+      person(s.qx + jx, y, SHIRTS[(i * 3 + s.id.charCodeAt(0)) % SHIRTS.length]);
+    }
+    // 隊伍人數小牌子
+    if (!inQ){
+      const ty = s.doorY + 20 + shown * 17 + 4;
+      if (ty > top && ty < bot){
+        ctx.fillStyle = 'rgba(47,42,28,.82)'; rr(s.qx - 24, ty, 48, 20, 10); ctx.fill();
+        ctx.fillStyle = '#fff'; ctx.font = '700 11.5px "Noto Sans TC",sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('排 ' + Math.round(s.q) + ' 人', s.qx, ty + 10.5);
+      }
+    }
+  }
+  // 路人
+  for (const p of peds){ if (p.y > top && p.y < bot) person(p.x, p.y, p.c); }
+
+  // 點擊位置
+  if (G.tap && G.now - G.tap.t < 0.9 && G.phase === 'walk'){
+    const a = 1 - (G.now - G.tap.t) / 0.9;
+    ctx.strokeStyle = `rgba(122,106,28,${a})`; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.arc(G.tap.x, G.tap.y, 10 + (1 - a) * 14, 0, 6.283); ctx.stroke();
+  }
+  // 你
+  let px = P.x, py = P.y;
+  if ((G.phase === 'queue' || G.phase === 'cook') && G.shop){
+    const ahead = G.phase === 'cook' ? 0 : Math.max(0, Math.ceil(G.ahead));
+    px = G.shop.qx; py = G.shop.doorY + 20 + ahead * 17;
+    P.x = px; P.y = py;
+  }
+  if (!['seat','eat'].includes(G.phase) || G.phase === 'stand'){
+    ctx.fillStyle = 'rgba(255,210,63,.35)'; ctx.beginPath(); ctx.arc(px, py, 17 + Math.sin(G.now * 5) * 2, 0, 6.283); ctx.fill();
+    person(px, py, '#FFD23F', 10);
+    ctx.strokeStyle = '#2F2A1C'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(px, py, 10, 0, 6.283); ctx.stroke();
+    ctx.fillStyle = '#2F2A1C'; rr(px - 13, py - 34, 26, 18, 9); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.font = '900 12px "Noto Sans TC",sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('你', px, py - 25);
+  }
+  ctx.restore();
+}
+
+function hud(){
+  const t = Math.min(G.T, DUE);
+  $('clk').textContent = clockText(t);
+  $('clk').classList.toggle('warn', G.T >= 45);
+  const bar = $('tbar'); bar.style.width = Math.min(100, (t - 0) / DUE * 100) + '%'; bar.classList.toggle('warn', G.T >= 45);
+  $('tleave').style.left = (LEAVE / DUE * 100) + '%';
+}
+
+function loop(ts){
+  if (!G || G.ended) return;
+  const dt = Math.min(0.05, (ts - (lastTs || ts)) / 1000); lastTs = ts;
+  step(dt);
+  if (!G.ended){ draw(); hud(); raf = requestAnimationFrame(loop); }
+}
+
+/* ======================================================================
+   結束與後續畫面
+   ====================================================================== */
+function endGame(outcome){
+  if (G.ended) return;
+  G.ended = true; cancelAnimationFrame(raf);
+  const r = G.rec;
+  if (outcome === 'takeaway'){ r.ate = Math.max(0, Math.min(WANT, DUE - (G.T + BACK))); }
+  if (outcome === 'walkeat'){ r.ate = 5; }
+  G.outcome = outcome;
+  const row = { kind: 'play', shop: G.shop ? G.shop.id : null, outcome, sid: C.sid };
+  for (const k of ['walked','queued','cooked','seat_wait']) row[k] = Math.max(0, Math.min(120, Math.round(r[k])));
+  row.ate = Math.max(0, Math.min(60, Math.round(r.ate)));
+  G.row = row;
+  C.api.add(row).catch(() => {});
+  hideSheet();
+  setTimeout(() => { $('game').hidden = true; showResult(); }, 250);
+}
+
+const post = $('post');
+function showPost(html){ post.innerHTML = html; post.hidden = false; post.style.animation = 'none'; post.offsetHeight; post.style.animation = ''; window.scrollTo(0, 0); }
+
+const OUT = {
+  seated:   (r) => r.ate >= 18 ? ['吃完了！', `但光是排隊、等餐、找位子就花了 ${r.queued + r.cooked + r.seat_wait} 分鐘。`] : [`只吃了 ${r.ate} 分鐘`, '13:03 一到，就得放下碗筷回教室。'],
+  takeaway: (r) => [`外帶回教室，吃了 ${r.ate} 分鐘`, '找不到位子，只能邊走邊想下午的課。'],
+  walkeat:  (r) => ['邊走邊吃回教室', '拿到餐了，卻一直等不到位子。'],
+  cvs:      (r) => ['最後吃了飯糰', '站在便利商店門口，十分鐘解決一餐。'],
+  hungry:   (r) => ['沒吃到午餐', '13:03 到了，只好餓著肚子回去上課。'],
+};
+function showResult(){
+  const r = G.row; const [h, sub] = OUT[r.outcome](r);
+  const seg = [
+    ['找店、走路', r.walked, '#C9B97A'], ['排隊', r.queued, '#C8463D'], ['等餐', r.cooked, '#E0A23A'],
+    ['找位子', r.seat_wait, '#8B7BB5'], ['吃飯', r.ate, '#4F7A3A'],
+  ];
+  const total = DUE - START;
+  showPost(`
+    <div class="kicker">你的 118 巷午餐紀錄</div>
+    <div class="head-n ${r.ate < 15 ? 'bad' : ''}">${h}</div>
+    <p>${sub}</p>
+    <div class="card">
+      <div class="muted" style="font-size:13px">12:15 → 13:10，你的 55 分鐘花在哪裡</div>
+      <div class="stack">${seg.map(s => `<i style="background:${s[2]}" data-w="${s[1] / total * 100}"></i>`).join('')}</div>
+      <div class="legend">${seg.map(s => `<div><span class="sw" style="background:${s[2]}"></span>${s[0]}<b>${s[1]} 分</b></div>`).join('')}</div>
+      ${G.switched ? `<div class="muted" style="font-size:13px;margin-top:8px">中途換了 ${G.switched} 次店</div>` : ''}
+    </div>
+    <div class="card others" id="others">讀取其他人的紀錄…</div>
+    <div class="card">
+      <div style="font-weight:900;margin-bottom:6px">這不是遊戲誇張</div>
+      <div class="real">
+        <div><b>76.3%</b>覺得動線擁擠</div><div><b>73.7%</b>覺得難找座位</div>
+        <div><b>65.8%</b>覺得等餐時間長</div><div><b>50.0%</b>覺得吃飯時間不足</div>
+      </div>
+      <div class="src">本組問卷，常到 118 巷用餐的台大學生（複選，n = 38）</div>
+    </div>
+    <button class="primary" id="to-vote">下一步</button>`);
+  requestAnimationFrame(() => setTimeout(() => post.querySelectorAll('.stack i').forEach(i => i.style.width = i.dataset.w + '%'), 80));
+  $('to-vote').onclick = showVote;
+  C.api.list('select=kind,queued,cooked,seat_wait,walked,ate&kind=eq.play&created_at=gte.' + encodeURIComponent(C.startOfToday()) + '&limit=2000')
+    .then(rows => {
+      const s = C.playStats(rows); const el = $('others'); if (!el) return;
+      el.innerHTML = s.n > 1
+        ? `今天有 <b>${s.n}</b> 人走過這條巷子：<br>平均排隊 <b>${s.queued.toFixed(1)}</b> 分鐘，只有 <b>${s.fullPct}%</b> 的人好好吃滿 20 分鐘。`
+        : '你是今天第一個走進 118 巷的人。';
+    }).catch(() => { const el = $('others'); if (el) el.remove(); });
+}
+
+let vote = null;
+function showVote(){
+  showPost(`
+    <div class="kicker">在大螢幕的白板上貼一顆點</div>
+    <h2>剛剛哪一刻，<br>最讓你崩潰？</h2>
+    <div class="chips" id="pains">${C.PAINS.map(p => `<button class="chip" data-p="${esc(p)}">${esc(p)}</button>`).join('')}</div>
+    <div class="lbl">想對中午的 118 巷說一句話？（選填，匿名，60 字內）</div>
+    <textarea id="note" maxlength="60" placeholder="例如：一個人吃飯，連問能不能併桌都不好意思"></textarea>
+    <div class="count" id="cnt">0/60</div>
+    <div class="spacer"></div>
+    <button class="primary" id="to-ws" disabled>貼上白板</button>
+    <button class="ghost" id="skip">跳過</button>`);
+  const btn = $('to-ws');
+  $('pains').onclick = (e) => { const c = e.target.closest('.chip'); if (!c) return; vote = c.dataset.p; post.querySelectorAll('#pains .chip').forEach(x => x.classList.toggle('on', x === c)); btn.disabled = false; };
+  const ta = $('note'); ta.oninput = () => { $('cnt').textContent = ta.value.length + '/60'; if (ta.value.trim()) btn.disabled = false; };
+  btn.onclick = () => {
+    if (vote) C.api.add({ kind: 'vote', pain: vote, sid: C.sid }).catch(() => {});
+    const v = ta.value.trim().slice(0, 60);
+    if (v) C.api.add({ kind: 'note', note: v, sid: C.sid }).catch(() => {});
+    showWorkshop();
+  };
+  $('skip').onclick = showWorkshop;
+}
+
+function showWorkshop(){
+  let slot = null;
+  showPost(`
+    <div class="ws">
+      <div class="k">第二組邀請你</div>
+      <h2>118 巷午餐經驗工作坊</h2>
+      <p>你剛剛走過的這一趟，就是一次「午餐經驗」。每天中午都有很多人在 118 巷各自排隊、各自想辦法。我們想邀請你，一起把經驗說出來，選出最想改變的事。</p>
+      <div class="ws-meta"><span>⏱ 30 分鐘</span><span>👥 4–6 人</span><span>🕐 午餐尖峰後或共同空堂</span><span>📍 118 巷附近的校內空間</span></div>
+    </div>
+    <div class="card">
+      <ol class="steps">
+        <li><b>回顧一次午餐經驗</b>在 118 巷地圖上標出你最近一次去的店，聊聊那天怎麼決定、到了之後有沒有改變主意<br><small>10 分鐘</small></li>
+        <li><b>選出最想改善的問題</b>同樣是「找不到位子」，一個人吃和結伴吃在意的可能不一樣<br><small>10 分鐘</small></li>
+        <li><b>討論一個下週就能試的做法</b>例如出發前想知道什麼、怎麼知道有沒有幫助<br><small>10 分鐘</small></li>
+      </ol>
+      <div class="muted" style="font-size:13.5px;line-height:1.6">我們只負責引導和記錄，要改變什麼，由每天在這裡吃飯的你們決定。</div>
+    </div>
+    <div id="ws-form">
+      <div class="lbl" style="margin-top:4px">哪個時段比較方便？</div>
+      <div class="chips" id="slots">${C.SLOTS.map(s => `<button class="chip slot" data-s="${esc(s)}">${esc(s)}</button>`).join('')}</div>
+      <div class="lbl">怎麼聯絡你？（選填：IG、Email 或 LINE）</div>
+      <input type="text" id="contact" maxlength="60" placeholder="例如 IG：@lunch118" autocomplete="off">
+      <div class="muted" style="font-size:12px;margin-top:6px;line-height:1.5">只有第二組看得到，工作坊結束後就刪除。不留也可以，按下去就算你一票。</div>
+      <div class="err" id="ws-err" hidden></div>
+      <button class="primary" id="join" style="margin-top:16px">我想參加</button>
+    </div>
+    <button class="ghost" id="again">再走一次 118 巷</button>
+    <div class="foot">遊戲中的排隊人數、時間與座位皆為示意；百分比來自本組問卷（複選，n = 38）。<br>社區組織與社區發展｜第二組　吳仲珩、高慶翔、章瑪娜、劉昱麟、劉書翔</div>`);
+  $('slots').onclick = (e) => { const c = e.target.closest('.chip'); if (!c) return; slot = c.dataset.s; post.querySelectorAll('#slots .chip').forEach(x => x.classList.toggle('on', x === c)); };
+  $('join').onclick = async () => {
+    const b = $('join'); b.disabled = true;
+    const contact = $('contact').value.trim().slice(0, 60) || null;
+    try{
+      await C.api.signup({ slot, contact, sid: C.sid });
+      $('ws-form').innerHTML = `<div class="card thanks"><div class="em">🙌</div><h2 style="margin:6px 0">收到了！</h2><p class="muted" style="margin:0">${contact ? '我們會再聯絡你，' : ''}大螢幕上的報名人數 +1。<br>到時候一起聊聊你的午餐。</p></div>`;
+    }catch(e){ b.disabled = false; const er = $('ws-err'); er.hidden = false; er.textContent = '網路不穩，再按一次試試。'; }
+  };
+  $('again').onclick = start;
+}
+
+/* ======================================================================
+   開始
+   ====================================================================== */
+function start(){
+  $('intro').hidden = true; post.hidden = true; $('game').hidden = false;
+  hideSheet(); $('hint').hidden = false; $('hint').textContent = '↑ 點前面的路面往巷子裡走'; setStatus('找店中');
+  resize(); newGame(); lastTs = 0;
+  cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
+}
+$('btn-start').onclick = start;
+window.addEventListener('resize', () => { if (!$('game').hidden) resize(); });
+window.__lunch118 = { get G(){ return G; }, get cam(){ return camY; }, C };
 })();
 </script>
 </body>

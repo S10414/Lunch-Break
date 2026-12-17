@@ -1,50 +1,58 @@
 // 118巷午餐生存戰：共用設定（遊戲 index.html 與大螢幕 board.html 都會讀這個檔）
-// 想改店家名稱、排隊時間，只要改這裡。
+// 想改店家、排隊人數、座位，只要改這裡。
 window.LUNCH118 = {
   SUPABASE_URL: 'https://qjuevgidreeexnrkiowc.supabase.co',
-  // publishable key：只能「新增」與「讀取」lunch118_posts，不能修改或刪除，放在前端是安全的
+  // publishable key：只能新增與讀取遊戲紀錄、只能新增（不能讀取）工作坊報名，放在前端是安全的
   SUPABASE_KEY: 'sb_publishable_YchGuZhKtGQxqR7lk55k3A_R9T1aQQT',
   TABLE: 'lunch118_posts',
+  SIGNUP_TABLE: 'lunch118_signups',
 
-  // 店家（名稱是示意，可改成真實店名）
-  // r1Queue：第一輪「沒有任何資訊」時的排隊分鐘數；cook：點餐到拿到餐的分鐘數
-  // typical：店家小手冊裡「平常」的樣子；demo：沒有人回報時，即時回報顯示的示範值（排隊等級 0–3、座位 0–2）
+  // 巷子裡的店：由巷口往裡走的順序（位置、人數、時間皆為示意）
+  // queue：剛到時排隊人數範圍；serve：每服務一位客人要幾分鐘；cook：點完到拿到餐幾分鐘
+  // tables：店內每張桌子的座位數；side：L 左邊 / R 右邊
   SHOPS: [
-    { id: 'bento',  name: '排隊便當', emoji: '🍱', r1Queue: 22, cook: 2, typical: '12:20–12:40 最滿｜內用 10 位', demo: { queue: 3, seat: 2 } },
-    { id: 'noodle', name: '牛肉麵',   emoji: '🍜', r1Queue: 18, cook: 6, typical: '出餐較慢｜內用 16 位',       demo: { queue: 2, seat: 1 } },
-    { id: 'curry',  name: '咖哩飯',   emoji: '🍛', r1Queue: 15, cook: 4, typical: '12:40 後人變少｜內用 8 位',  demo: { queue: 1, seat: 2 } },
-    { id: 'cvs',    name: '便利商店', emoji: '🏪', r1Queue: 6,  cook: 1, typical: '結帳快｜沒有內用座位', demo: { queue: 1, seat: 2 }, light: true },
+    { id: 'wujiu', name: '五九麵館',       short: ['五九', '麵館'],     side: 'L', color: '#B8432F', queue: [14, 18], serve: 1.0, cook: 4, tables: [4, 4, 4, 2, 2, 2] },
+    { id: 'liji',  name: '李記水餃',       short: ['李記', '水餃'],     side: 'R', color: '#C0832A', queue: [12, 16], serve: 1.05, cook: 6, tables: [4, 4, 6, 2, 2] },
+    { id: 'grape', name: '格瑞潘義大利麵', short: ['格瑞潘', '義大利麵'], side: 'L', color: '#5E7A3A', queue: [8, 12],  serve: 1.35, cook: 8, tables: [2, 2, 4, 4, 2] },
+    { id: 'impasta', name: "I'm Pasta",    short: ["I'm", 'Pasta'],    side: 'R', color: '#35577A', queue: [11, 15], serve: 1.2,  cook: 7, tables: [2, 2, 2, 4, 4, 2] },
+    { id: 'cvs',   name: '便利商店',       short: ['便利', '商店'],     side: 'L', color: '#7C8A8F', queue: [4, 6],   serve: 0.6,  cook: 0, tables: [], light: true },
   ],
-  QUEUE_LEVELS: [
-    { label: '不用排', min: 1 },
-    { label: '人少',   min: 5 },
-    { label: '中等',   min: 11 },
-    { label: '很長',   min: 21 },
-  ],
-  SEAT_LEVELS: ['有空位', '剩少數', '客滿'],
+  // 巷子裡其他不能進去的店面（只是街景）
+  FILLERS: ['飲料', '影印', '文具', '住宅', '早餐（休息）', '服飾', '機車行', '住宅', '咖啡'],
+
+  PAINS: ['人擠人走不動', '排隊太久', '找不到位子', '不知道哪家人少', '吃飯時間太趕'],
+  SLOTS: ['平日 13:20 以後', '共同空堂', '都可以'],
 };
 
 (function () {
   const C = window.LUNCH118;
-  const base = C.SUPABASE_URL + '/rest/v1/' + C.TABLE;
+  const rest = C.SUPABASE_URL + '/rest/v1/';
   const headers = { apikey: C.SUPABASE_KEY };
+  async function post(path, body, extra) {
+    const r = await fetch(rest + path, {
+      method: 'POST',
+      headers: Object.assign({ 'Content-Type': 'application/json' }, headers, extra || {}),
+      body: JSON.stringify(body),
+    });
+    if (!r.ok) throw new Error(path + ' ' + r.status);
+    return r;
+  }
   C.api = {
-    async add(row) {
-      const r = await fetch(base, {
-        method: 'POST',
-        headers: Object.assign({ 'Content-Type': 'application/json', Prefer: 'return=minimal' }, headers),
-        body: JSON.stringify(row),
-      });
-      if (!r.ok) throw new Error('add ' + r.status);
-    },
+    add: (row) => post(C.TABLE, row, { Prefer: 'return=minimal' }),
+    signup: (row) => post(C.SIGNUP_TABLE, row, { Prefer: 'return=minimal' }),
     async list(query) {
-      const r = await fetch(base + '?' + query, { headers });
+      const r = await fetch(rest + C.TABLE + '?' + query, { headers });
       if (!r.ok) throw new Error('list ' + r.status);
+      return r.json();
+    },
+    async signupCount(since) {
+      const r = await post('rpc/lunch118_signup_count', { since });
       return r.json();
     },
   };
   C.shopById = (id) => C.SHOPS.find((s) => s.id === id);
   C.esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  C.startOfToday = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d.toISOString(); };
   // 每台手機一個匿名代號，用來算參與人數
   C.sid = (function () {
     try {
@@ -53,22 +61,13 @@ window.LUNCH118 = {
       return v;
     } catch (e) { return Math.random().toString(36).slice(2, 12); }
   })();
-  // 由最近 30 分鐘的回報算出每家店「現在」的狀況
-  C.summarize = function (rows) {
-    const out = {};
-    for (const s of C.SHOPS) {
-      const rs = rows.filter((r) => r.kind === 'report' && r.shop === s.id && r.queue != null);
-      if (!rs.length) continue;
-      rs.sort((a, b) => (a.created_at < b.created_at ? 1 : -1));
-      const top = rs.slice(0, 3);
-      const q = Math.round(top.reduce((a, r) => a + r.queue, 0) / top.length);
-      const seatRow = rs.find((r) => r.seat != null);
-      out[s.id] = { queue: q, seat: seatRow ? seatRow.seat : null, n: rs.length, last: rs[0].created_at };
-    }
-    return out;
-  };
-  C.ago = function (iso) {
-    const m = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
-    return m < 1 ? '剛剛' : m + ' 分鐘前';
+  // 由當天的遊戲紀錄算出統計
+  C.playStats = function (rows) {
+    const plays = rows.filter((r) => r.kind === 'play');
+    const n = plays.length;
+    if (!n) return { n: 0 };
+    const avg = (k) => plays.reduce((a, r) => a + (r[k] || 0), 0) / n;
+    const full = plays.filter((r) => (r.ate || 0) >= 18).length;
+    return { n, queued: avg('queued'), waited: avg('queued') + avg('cooked') + avg('seat_wait') + avg('walked'), ate: avg('ate'), fullPct: Math.round(full / n * 100) };
   };
 })();

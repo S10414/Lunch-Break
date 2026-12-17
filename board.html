@@ -4,81 +4,87 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>118巷即時白板</title>
-<meta name="description" content="投影用：評審掃碼遊玩後的即時回報與互動白板。">
+<meta name="description" content="投影用：評審掃碼玩完 118 巷午餐生存戰後的即時統計、崩潰投票與工作坊報名。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
-:root{--bg:#FBF0C9;--paper:#FFFBEC;--ink:#2F2A1C;--muted:#6E6650;--olive:#7A6A1C;--olive-2:#A08C34;--olive-soft:#EFE3B0;--line:#E6D9A6;--red:#C8463D;--green:#4F7A3A}
+:root{--bg:#FBF0C9;--paper:#FFFBEC;--ink:#2F2A1C;--muted:#6E6650;--olive:#7A6A1C;--olive-2:#A08C34;--olive-soft:#EFE3B0;--line:#E6D9A6;--red:#D9453B;--green:#4F7A3A}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC",system-ui,"PingFang TC","Microsoft JhengHei",sans-serif}
-.wrap{display:grid;grid-template-columns:minmax(260px,26vw) 1fr;gap:2.2vw;height:100vh;padding:2.2vw 2.4vw}
-aside{display:flex;flex-direction:column;gap:1.4vw;min-height:0}
+.wrap{display:grid;grid-template-columns:minmax(260px,25vw) 1fr;gap:2.2vw;height:100vh;padding:2.2vw 2.4vw}
+aside{display:flex;flex-direction:column;gap:1.2vw;min-height:0}
 .title .k{font-size:clamp(12px,.95vw,18px);font-weight:700;color:var(--olive-2);letter-spacing:.5px}
-.title h1{margin:.3vw 0 0;font-size:clamp(26px,2.6vw,52px);line-height:1.15;font-weight:900;color:var(--olive)}
-.qrbox{background:#fff;border-radius:1.2vw;padding:1.3vw;border:1px solid var(--line);text-align:center}
+.title h1{margin:.3vw 0 0;font-size:clamp(26px,2.5vw,50px);line-height:1.15;font-weight:900;color:var(--olive)}
+.qrbox{background:#fff;border-radius:1.2vw;padding:1.2vw;border:1px solid var(--line);text-align:center}
 #qr{display:flex;justify-content:center}
-#qr img,#qr canvas{width:100%!important;height:auto!important;max-width:20vw;image-rendering:pixelated}
-.qrbox .cta{font-size:clamp(16px,1.6vw,30px);font-weight:900;margin-top:.8vw}
-.qrbox .url{font-size:clamp(10px,.8vw,15px);color:var(--muted);word-break:break-all;margin-top:.3vw}
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:.8vw}
-.stat{background:var(--paper);border:1px solid var(--line);border-radius:.9vw;padding:.8vw 1vw}
-.stat b{display:block;font-size:clamp(22px,2.4vw,46px);font-weight:900;line-height:1.1;color:var(--olive);font-variant-numeric:tabular-nums}
-.stat span{font-size:clamp(11px,.85vw,16px);color:var(--muted)}
-.stat.wide{grid-column:span 2}
-.stat.wide b{color:var(--red)}
+#qr img,#qr canvas{width:100%!important;height:auto!important;max-width:19vw;image-rendering:pixelated}
+.qrbox .cta{font-size:clamp(16px,1.55vw,30px);font-weight:900;margin-top:.7vw}
+.qrbox .url{font-size:clamp(10px,.78vw,15px);color:var(--muted);word-break:break-all;margin-top:.2vw}
+.ws{background:var(--olive);color:#fff;border-radius:1.2vw;padding:1vw 1.2vw;display:flex;align-items:center;gap:1vw}
+.ws b{font-size:clamp(28px,3.2vw,62px);font-weight:900;line-height:1;color:#FFE680;font-variant-numeric:tabular-nums}
+.ws span{font-size:clamp(12px,1vw,19px);line-height:1.45}
 main{display:flex;flex-direction:column;gap:1.4vw;min-height:0}
-.sec{font-size:clamp(14px,1.25vw,24px);font-weight:900;margin:0 0 .6vw;display:flex;align-items:center;gap:.6vw}
+.sec{font-size:clamp(14px,1.25vw,24px);font-weight:900;margin:0 0 .7vw;display:flex;align-items:center;gap:.6vw}
 .sec small{font-weight:500;color:var(--muted);font-size:.7em}
-.live{display:grid;grid-template-columns:repeat(4,1fr);gap:1vw}
-.shop{background:#fff;border:1px solid var(--line);border-radius:1vw;padding:1vw 1.1vw}
-.shop .h{display:flex;align-items:center;gap:.5vw;font-weight:900;font-size:clamp(14px,1.3vw,26px)}
-.shop .h .em{font-size:1.4em}
-.segs{display:grid;grid-template-columns:repeat(4,1fr);gap:.3vw;margin:.8vw 0 .5vw}
-.segs i{height:.7vw;min-height:6px;border-radius:99px;background:var(--olive-soft)}
-.segs.l0 i:nth-child(-n+1),.segs.l1 i:nth-child(-n+1){background:var(--green)}
-.segs.l1 i:nth-child(2){background:var(--green)}
-.segs.l2 i:nth-child(-n+3){background:#D9A21B}
-.segs.l3 i{background:var(--red)}
-.shop .lvl{font-size:clamp(14px,1.25vw,24px);font-weight:700}
-.shop .meta{font-size:clamp(10px,.8vw,15px);color:var(--muted);margin-top:.2vw}
-.shop.none .lvl{color:var(--muted);font-weight:500}
-.wall-wrap{flex:1;min-height:0;display:flex;flex-direction:column}
-.wall{flex:1;min-height:0;overflow:hidden;display:grid;grid-template-columns:repeat(auto-fill,minmax(max(170px,13vw),1fr));grid-auto-rows:min-content;gap:1.1vw;align-content:start;padding:.4vw}
-.note{border-radius:.3vw;padding:1vw 1.1vw 1.3vw;font-size:clamp(14px,1.2vw,24px);line-height:1.5;box-shadow:0 .25vw .6vw rgba(80,60,0,.18);cursor:pointer;word-break:break-word;min-height:7vw}
-.note .t{display:block;font-size:.62em;color:rgba(0,0,0,.45);margin-top:.5vw}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1vw}
+.stat{background:#fff;border:1px solid var(--line);border-radius:1vw;padding:.9vw 1.1vw}
+.stat b{display:block;font-size:clamp(24px,2.7vw,52px);font-weight:900;line-height:1.1;font-variant-numeric:tabular-nums}
+.stat b small{font-size:.45em;font-weight:700;margin-left:.2em}
+.stat span{font-size:clamp(11px,.9vw,17px);color:var(--muted)}
+.stat.red b{color:var(--red)}
+.mid{display:grid;grid-template-columns:1.1fr 1fr;gap:1.6vw;flex:1;min-height:0}
+.board{background:#fff;border-radius:1vw;border:1px solid var(--line);padding:1.1vw 1.3vw;box-shadow:inset 0 0 0 .5vw #F4F1EA;overflow:hidden}
+.row{display:grid;grid-template-columns:minmax(120px,11vw) 1fr auto;align-items:center;gap:.8vw;padding:.7vw 0;border-bottom:1px dashed #E4DFD0}
+.row:last-child{border-bottom:0}
+.row .lb{font-size:clamp(13px,1.15vw,22px);font-weight:700}
+.dots{display:flex;flex-wrap:wrap;gap:.35vw;min-height:1.3vw}
+.dots i{width:1.25vw;height:1.25vw;min-width:12px;min-height:12px;border-radius:50%;background:var(--red);box-shadow:inset -.15vw -.15vw 0 rgba(0,0,0,.15)}
+.dots i.new{animation:pop .6s cubic-bezier(.2,1.5,.4,1)}
+.row .n{font-size:clamp(14px,1.3vw,26px);font-weight:900;color:var(--red);font-variant-numeric:tabular-nums;min-width:2ch;text-align:right}
+@keyframes pop{from{transform:scale(0)}}
+.wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(max(150px,11vw),1fr));grid-auto-rows:min-content;gap:1vw;align-content:start;overflow:hidden;height:100%;padding:.3vw}
+.note{border-radius:.3vw;padding:.9vw 1vw 1.1vw;font-size:clamp(13px,1.1vw,22px);line-height:1.5;box-shadow:0 .25vw .6vw rgba(80,60,0,.18);cursor:pointer;word-break:break-word}
+.note .t{display:block;font-size:.62em;color:rgba(0,0,0,.45);margin-top:.4vw}
 .note.pop{animation:pop .6s cubic-bezier(.2,1.4,.4,1)}
-@keyframes pop{from{transform:scale(.4) rotate(0);opacity:0}}
-.empty{color:var(--muted);font-size:clamp(14px,1.2vw,22px);padding:1vw 0}
-.tools{position:fixed;right:1vw;bottom:.8vw;display:flex;gap:.6vw;opacity:.25;transition:opacity .2s}
+.empty{color:var(--muted);font-size:clamp(14px,1.15vw,22px);padding:1vw 0}
+.col{display:flex;flex-direction:column;min-height:0}
+.tools{position:fixed;right:1vw;bottom:.8vw;display:flex;gap:.6vw;opacity:.2;transition:opacity .2s}
 .tools:hover{opacity:1}
 .tools button{font:inherit;font-size:12px;border:1px solid var(--line);background:#fff;border-radius:8px;padding:5px 9px;cursor:pointer;color:var(--muted)}
 .dot{width:.7vw;height:.7vw;min-width:8px;min-height:8px;border-radius:50%;background:var(--green);display:inline-block}
 .dot.off{background:var(--red)}
-@media (max-width:820px){.wrap{grid-template-columns:1fr;height:auto}.live{grid-template-columns:1fr 1fr}#qr img,#qr canvas{max-width:60vw}}
+@media (max-width:900px){.wrap{grid-template-columns:1fr;height:auto}.stats{grid-template-columns:1fr 1fr}.mid{grid-template-columns:1fr}#qr img,#qr canvas{max-width:60vw}}
 </style>
 </head>
 <body>
 <div class="wrap">
   <aside>
     <div class="title"><div class="k">社區組織與社區發展｜第二組</div><h1>118巷<br>午餐生存戰</h1></div>
-    <div class="qrbox"><div id="qr"></div><div class="cta">掃碼玩 2 分鐘</div><div class="url" id="url"></div></div>
-    <div class="stats">
-      <div class="stat"><b id="s-people">0</b><span>人參與</span></div>
-      <div class="stat"><b id="s-reports">0</b><span>筆即時回報</span></div>
-      <div class="stat wide"><b id="s-saved">—</b><span>平均多吃到的午餐時間（有社群 vs 一個人）</span></div>
-    </div>
+    <div class="qrbox"><div id="qr"></div><div class="cta">掃碼走一趟 118 巷</div><div class="url" id="url"></div></div>
+    <div class="ws"><b id="s-signup">0</b><span>人想來<br>118 巷午餐經驗工作坊</span></div>
   </aside>
   <main>
     <section>
-      <div class="sec">📡 QR 即時回報 <small>最近 30 分鐘</small> <span class="dot" id="dot" title="連線狀態"></span></div>
-      <div class="live" id="live"></div>
+      <div class="sec">今天的 118 巷 <span class="dot" id="dot" title="連線狀態"></span></div>
+      <div class="stats">
+        <div class="stat"><b id="s-n">0<small>人</small></b><span>走過這條巷子</span></div>
+        <div class="stat red"><b id="s-q">—</b><span>平均排隊</span></div>
+        <div class="stat red"><b id="s-w">—</b><span>平均拿到位子前花掉的時間</span></div>
+        <div class="stat"><b id="s-full">—</b><span>好好吃滿 20 分鐘</span></div>
+      </div>
     </section>
-    <section class="wall-wrap">
-      <div class="sec">🗒️ 互動白板 <small>中午最崩潰的瞬間／避開人潮的秘訣</small></div>
-      <div class="wall" id="wall"></div>
-    </section>
+    <div class="mid">
+      <div class="col">
+        <div class="sec">🔴 哪一刻最讓你崩潰？</div>
+        <div class="board" id="votes"></div>
+      </div>
+      <div class="col">
+        <div class="sec">🗒️ 想對中午的 118 巷說的話</div>
+        <div class="wall" id="wall"></div>
+      </div>
+    </div>
   </main>
 </div>
 <div class="tools">
@@ -91,68 +97,65 @@ main{display:flex;flex-direction:column;gap:1.4vw;min-height:0}
 const C = window.LUNCH118, esc = C.esc;
 const params = new URLSearchParams(location.search);
 const gameUrl = params.get('game') || new URL('./', location.href).href;
-document.getElementById('url').textContent = gameUrl.replace(/^https?:\/\//,'');
-try{ new QRCode(document.getElementById('qr'), { text: gameUrl, width: 512, height: 512, colorDark:'#2F2A1C', colorLight:'#ffffff', correctLevel: QRCode.CorrectLevel.M }); }
-catch(e){ document.getElementById('qr').textContent = 'QR 載入失敗：' + gameUrl; }
+document.getElementById('url').textContent = gameUrl.replace(/^https?:\/\//, '');
+try{ new QRCode(document.getElementById('qr'), { text: gameUrl, width: 512, height: 512, colorDark: '#2F2A1C', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M }); }
+catch(e){ document.getElementById('qr').textContent = gameUrl; }
 
 const store = {
   get(k, d){ try{ const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); }catch(e){ return d; } },
   set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} },
 };
-function startOfToday(){ const d = new Date(); d.setHours(0,0,0,0); return d.toISOString(); }
 let since = params.get('since') || store.get('lunch118_since', null);
-if (!since || since < startOfToday()) since = startOfToday();
-let hidden = new Set(store.get('lunch118_hidden', []));
-const seen = new Set(); let first = true;
-const COLORS = ['#FFE680','#FFD1DC','#CDEB9B','#BFE3F2','#FFD8A8'];
+if (!since || since < C.startOfToday()) since = C.startOfToday();
+const hidden = new Set(store.get('lunch118_hidden', []));
+const seenNotes = new Set(), seenVotes = new Set(); let first = true;
+const COLORS = ['#FFE680', '#FFD1DC', '#CDEB9B', '#BFE3F2', '#FFD8A8'];
 
-document.getElementById('b-now').onclick = () => { since = new Date().toISOString(); store.set('lunch118_since', since); tick(); };
-document.getElementById('b-today').onclick = () => { since = startOfToday(); store.set('lunch118_since', null); tick(); };
+document.getElementById('b-now').onclick = () => { since = new Date().toISOString(); store.set('lunch118_since', since); first = true; tick(); };
+document.getElementById('b-today').onclick = () => { since = C.startOfToday(); store.set('lunch118_since', null); first = true; tick(); };
 document.getElementById('wall').addEventListener('click', e => {
   const n = e.target.closest('.note'); if (!n) return;
   if (!confirm('把這張便利貼從大螢幕隱藏？（只影響這台電腦）')) return;
   hidden.add(+n.dataset.id); store.set('lunch118_hidden', [...hidden]); tick();
 });
 
-function renderLive(rows){
-  const recent = new Date(Date.now() - 30*60000).toISOString();
-  const sum = C.summarize(rows.filter(r => r.created_at >= recent));
-  document.getElementById('live').innerHTML = C.SHOPS.map(s => {
-    const L = sum[s.id];
-    if (!L) return `<div class="shop none"><div class="h"><span class="em">${s.emoji}</span>${esc(s.name)}</div><div class="segs"><i></i><i></i><i></i><i></i></div><div class="lvl">還沒有人回報</div></div>`;
-    const seat = L.seat == null ? '' : `・${C.SEAT_LEVELS[L.seat]}`;
-    return `<div class="shop"><div class="h"><span class="em">${s.emoji}</span>${esc(s.name)}</div>
-      <div class="segs l${L.queue}"><i></i><i></i><i></i><i></i></div>
-      <div class="lvl">排隊${C.QUEUE_LEVELS[L.queue].label}${seat}</div>
-      <div class="meta">${L.n} 筆回報・最新 ${C.ago(L.last)}</div></div>`;
+const set = (id, html) => { document.getElementById(id).innerHTML = html; };
+function renderStats(rows){
+  const s = C.playStats(rows);
+  set('s-n', `${s.n}<small>人</small>`);
+  if (!s.n){ ['s-q', 's-w', 's-full'].forEach(id => set(id, '—')); return; }
+  set('s-q', `${s.queued.toFixed(1)}<small>分</small>`);
+  set('s-w', `${s.waited.toFixed(0)}<small>分</small>`);
+  set('s-full', `${s.fullPct}<small>%</small>`);
+}
+function renderVotes(rows){
+  const votes = rows.filter(r => r.kind === 'vote' && r.pain);
+  const html = C.PAINS.map(p => {
+    const vs = votes.filter(v => v.pain === p).reverse();
+    const dots = vs.map(v => `<i class="${!first && !seenVotes.has(v.id) ? 'new' : ''}"></i>`).join('');
+    return `<div class="row"><div class="lb">${esc(p)}</div><div class="dots">${dots}</div><div class="n">${vs.length || ''}</div></div>`;
   }).join('');
+  set('votes', html);
+  votes.forEach(v => seenVotes.add(v.id));
 }
 function renderWall(rows){
   const notes = rows.filter(r => r.kind === 'note' && r.note && !hidden.has(r.id));
-  const wall = document.getElementById('wall');
-  if (!notes.length){ wall.innerHTML = '<div class="empty">等第一張便利貼…</div>'; return; }
-  wall.innerHTML = notes.slice(0, 60).map(r => {
-    const rot = ((r.id * 37) % 7) - 3; const bg = COLORS[r.id % COLORS.length];
-    const isNew = !first && !seen.has(r.id);
-    const t = new Date(r.created_at); const hm = t.getHours() + ':' + String(t.getMinutes()).padStart(2,'0');
-    return `<div class="note ${isNew?'pop':''}" data-id="${r.id}" style="background:${bg};transform:rotate(${rot*0.7}deg)">${esc(r.note)}<span class="t">${hm}</span></div>`;
-  }).join('');
-  notes.forEach(r => seen.add(r.id)); first = false;
-}
-function renderStats(rows){
-  const people = new Set(rows.map(r => r.sid).filter(Boolean)).size;
-  const reports = rows.filter(r => r.kind === 'report').length;
-  const scores = rows.filter(r => r.kind === 'score' && r.minutes_saved != null);
-  document.getElementById('s-people').textContent = people;
-  document.getElementById('s-reports').textContent = reports;
-  document.getElementById('s-saved').textContent = scores.length ? '+' + (scores.reduce((a,r) => a + r.minutes_saved, 0) / scores.length).toFixed(1) + ' 分鐘' : '—';
+  if (!notes.length){ set('wall', '<div class="empty">等第一張便利貼……</div>'); return; }
+  set('wall', notes.slice(0, 40).map(r => {
+    const rot = ((r.id * 37) % 7) - 3, bg = COLORS[r.id % COLORS.length];
+    const t = new Date(r.created_at), hm = t.getHours() + ':' + String(t.getMinutes()).padStart(2, '0');
+    return `<div class="note ${!first && !seenNotes.has(r.id) ? 'pop' : ''}" data-id="${r.id}" style="background:${bg};transform:rotate(${rot * 0.7}deg)">${esc(r.note)}<span class="t">${hm}</span></div>`;
+  }).join(''));
+  notes.forEach(r => seenNotes.add(r.id));
 }
 async function tick(){
   try{
-    const rows = await C.api.list('select=id,kind,shop,queue,seat,note,minutes_saved,sid,created_at&created_at=gte.' + encodeURIComponent(since) + '&order=created_at.desc&limit=1000');
-    renderLive(rows); renderWall(rows); renderStats(rows);
+    const rows = await C.api.list('select=id,kind,note,pain,walked,queued,cooked,seat_wait,ate,outcome,created_at&kind=in.(play,vote,note)&created_at=gte.' + encodeURIComponent(since) + '&order=created_at.desc&limit=2000');
+    renderStats(rows); renderVotes(rows); renderWall(rows);
+    first = false;
     document.getElementById('dot').className = 'dot';
   }catch(e){ document.getElementById('dot').className = 'dot off'; }
+  try{ const n = await C.api.signupCount(since); document.getElementById('s-signup').textContent = n; }catch(e){}
 }
 tick(); setInterval(tick, 3000);
 })();
