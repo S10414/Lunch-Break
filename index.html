@@ -134,12 +134,6 @@ textarea:focus,input:focus{outline:2px solid var(--olive-2);border-color:transpa
 /* ---------- 3D 遊戲 ---------- */
 #game .stage{width:100vw;max-width:none}
 #cv{display:block;width:100%;height:100%;touch-action:none}
-.intro-ov{position:absolute;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));background:rgba(47,42,28,.35);cursor:pointer}
-.intro-card{width:100%;max-width:440px;max-height:100%;overflow:auto;background:rgba(251,240,201,.96);border-radius:20px;padding:18px 18px 16px;box-shadow:0 10px 40px rgba(0,0,0,.35);animation:in .35s ease both}
-.intro-card h1{font-size:36px;margin:4px 0 10px}
-.intro-card p{font-size:15px;line-height:1.65}
-.intro-card .card{margin-bottom:10px;padding:10px 14px}
-.intro-card .howto li{font-size:14px;padding:4px 0}
 .tap{margin-top:6px;text-align:center;font-weight:900;font-size:17px;color:#fff;background:var(--olive);border-radius:14px;padding:13px;box-shadow:0 3px 0 #5a4e12}
 .tap.ready{animation:pulse2 1.2s ease-in-out infinite}
 @keyframes pulse2{50%{transform:scale(1.03)}}
@@ -154,18 +148,24 @@ textarea:focus,input:focus{outline:2px solid var(--olive-2);border-color:transpa
 .tag:after{content:"";position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top-color:rgba(47,42,28,.88)}
 .tag.me{background:var(--you);color:var(--ink);font-weight:900;padding:2px 8px}
 .tag.me:after{border-top-color:var(--you)}
-.mini{position:absolute;right:10px;top:calc(env(safe-area-inset-top) + 118px);width:86px;height:190px;background:rgba(255,251,236,.9);border-radius:12px;box-shadow:0 2px 10px rgba(0,0,0,.18);pointer-events:none;font-size:10.5px}
-.mini .road{position:absolute;left:50%;top:12px;bottom:12px;width:5px;margin-left:-2.5px;background:#7FC8E6;border-radius:3px}
-.mini .s{position:absolute;width:7px;height:7px;border-radius:50%;background:#C8463D;margin:-3.5px 0 0 -3.5px}
-.mini .s span{position:absolute;top:-4px;white-space:nowrap;font-weight:700;color:var(--ink)}
-.mini .s.W span{right:11px}.mini .s.E span{left:11px}
 .rear{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 150px);background:#C8463D;color:#fff;font-weight:900;font-size:16px;padding:8px 16px;border-radius:99px;box-shadow:0 4px 14px rgba(0,0,0,.3);animation:blink .5s ease-in-out infinite alternate;pointer-events:none;z-index:4}
 @keyframes blink{to{opacity:.55}}
-.mini .x{position:absolute;height:4px;margin-top:-2px;background:#B9C3C9;border-radius:2px}
-.mini .me{position:absolute;left:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--you);border:2px solid var(--ink)}
-.mini .n{position:absolute;left:0;right:0;text-align:center;color:var(--muted);font-size:9.5px}
 .hint{bottom:calc(env(safe-area-inset-bottom) + 176px)}
-@media (min-width:700px){.hud{left:50%;right:auto;width:440px;transform:translateX(-50%)}.sheet{left:50%;right:auto;width:460px;transform:translateX(-50%)}.toast{left:50%;right:auto;width:460px;transform:translateX(-50%)}}
+@media (min-width:700px){
+  .hud{left:50%;right:auto;width:520px;transform:translateX(-50%);padding:12px 18px 14px;top:calc(env(safe-area-inset-top) + 16px)}
+  .clk{font-size:38px}.due{font-size:14px}.status{font-size:15px}.tb{height:9px}
+  .sheet{left:50%;right:auto;width:560px;transform:translateX(-50%);padding:22px 22px 18px;bottom:calc(env(safe-area-inset-bottom) + 20px)}
+  .sheet h3{font-size:24px}.sheet .sub{font-size:16px}.big-n{font-size:56px}.btns button{font-size:18px;padding:16px}
+  .seat{width:44px;height:44px}.tables{gap:12px}
+  .toast{left:50%;right:auto;width:560px;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 150px)}.toast span{font-size:17px;padding:11px 18px}
+  .joy{width:180px;height:180px;left:36px;bottom:calc(env(safe-area-inset-bottom) + 40px)}
+  .joy .knob{width:76px;height:76px;margin:-38px 0 0 -38px;font-size:15px}
+  .act{right:36px;bottom:calc(env(safe-area-inset-bottom) + 60px);min-width:180px;font-size:20px;padding:16px 22px;border-radius:22px}.act small{font-size:14px}
+  .rear{font-size:20px;bottom:calc(env(safe-area-inset-bottom) + 240px)}
+  .hint{font-size:17px;bottom:calc(env(safe-area-inset-bottom) + 240px)}
+  .tag{font-size:16px;padding:5px 11px}
+  .loading{font-size:20px}
+}
 
 </style>
 </head>
@@ -184,27 +184,13 @@ textarea:focus,input:focus{outline:2px solid var(--olive-2);border-color:transpa
       <div class="tb"><i id="tbar"></i><s id="tleave"></s></div>
       <div class="status" id="status">找店中</div>
     </div>
-    <div class="mini" id="mini"><div class="road"></div><div class="n" style="top:0">北</div><div class="n" style="bottom:0">巷口</div></div>
     <div class="toast" id="toast"><span></span></div>
     <div class="hint" id="hint">用左下角的搖桿往巷子裡走</div>
     <div class="rear" id="rear" hidden>⚠ 後方來車</div>
     <div class="joy" id="joy"><div class="knob" id="knob">走</div></div>
     <button class="act" id="act" hidden></button>
     <div class="sheet" id="sheet" hidden></div>
-    <div class="intro-ov" id="intro">
-      <div class="intro-card">
-        <div class="kicker">社區組織與社區發展｜第二組 期末實作</div>
-  <h1>118巷<br>午餐生存戰</h1>
-  <p>12:10 下課，走到和平東路二段 118 巷口已經 <b>12:15</b>。<br>今天你一個人吃午餐，<b>13:10</b> 前要回到教室上課。</p>
-  <div class="card">
-    <ul class="howto">
-      <li><b>1</b><span>用<b style="all:unset;font-weight:700">左下角的搖桿</b>在巷子裡走，人多的地方會走不快（電腦可以用方向鍵）</span></li>
-      <li><b>2</b><span>巷子裡 20 家店都能排，例如五九麵館、李記水餃、I'm Pasta、阿孟石碗燒河粉。走到店門口，按右下角的按鈕去<b style="all:unset;font-weight:700">排隊</b></span></li>
-      <li><b>3</b><span>小心！118 巷是單行道，車和機車會突然從背後開進來。拿到餐之後還要<b style="all:unset;font-weight:700">找位子</b>，13:03 前要出發回教室</span></li>
-    </ul>
-  </div>
-        <div class="tap" id="tap">正在搭建 118 巷……</div>
-      </div>
+    <div class="loading" id="loading">正在搭建 118 巷……</div>
     </div>
   </div>
 </section>
@@ -241,6 +227,7 @@ const ROAD = 2.5;         // 可以走的路面半寬
 const ARCADE = 4.1;       // 騎樓外緣（柱子）
 const FRONT = 6.0;        // 店面玻璃
 const QX = 5.05;          // 排隊的人站的位置
+const NORTH = 22;          // 巷子只做到這裡（再往北是霧），減少要搭建的東西
 const PARK = 3.35;        // 路邊停機車的位置
 const GAPS = (C.CROSS || []).map(c => ({ ...c, z: toZ(c.y), a: toZ(c.y) - c.w / 2, b: toZ(c.y) + c.w / 2 }));
 const inGap = (side, z, pad) => GAPS.some(g => g.sides.includes(side) && z > g.a - (pad || 0) && z < g.b + (pad || 0));
@@ -251,10 +238,11 @@ let renderer, scene, camera, people, player, playerRing;
 const camPos = new THREE.Vector3(), camLook = new THREE.Vector3();
 let built = false;
 
+let MAX_ANISO = 8;
 function canvasTex(w, h, draw){
   const c = document.createElement('canvas'); c.width = w; c.height = h;
   const g = c.getContext('2d'); draw(g, w, h);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = MAX_ANISO;
   return t;
 }
 const FONT = '"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';
@@ -450,6 +438,7 @@ function buildWorld(){
   renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
+  MAX_ANISO = Math.min(16, renderer.capabilities.getMaxAnisotropy() || 8);
   scene = new THREE.Scene();
   scene.background = new THREE.Color('#CFD8DE');
   scene.fog = new THREE.Fog('#D5DBDE', 24, 88);
@@ -460,14 +449,14 @@ function buildWorld(){
   MAT.open = lambert({ map: frontTexOpen }); MAT.ceil = lambert({ color: '#5A5650', side: THREE.DoubleSide }); MAT.shutter = lambert({ map: frontTexShutter, color: '#D8D8D8' });
 
   // 路面
-  const road = new THREE.Mesh(new THREE.PlaneGeometry(ARCADE * 2, LANE + 60), lambert({ color: '#5C5E61' }));
-  road.rotation.x = -Math.PI / 2; road.position.set(0, 0, LANE / 2 - 30); scene.add(road);
+  const road = new THREE.Mesh(new THREE.PlaneGeometry(ARCADE * 2, LANE - NORTH + 45), lambert({ color: '#5C5E61' }));
+  road.rotation.x = -Math.PI / 2; road.position.set(0, 0, (LANE + NORTH) / 2 - 15); scene.add(road);
   for (const sx of [-1, 1]){
-    const line = new THREE.Mesh(new THREE.PlaneGeometry(0.12, LANE + 60), lambert({ color: '#C0392B' }));
-    line.rotation.x = -Math.PI / 2; line.position.set(sx * 2.85, 0.01, LANE / 2 - 30); scene.add(line);
-    const flg = new THREE.PlaneGeometry(FRONT - ARCADE + 0.2, LANE + 60); scaleUV(flg, 1, (LANE + 60) / 2);
+    const line = new THREE.Mesh(new THREE.PlaneGeometry(0.12, LANE - NORTH + 45), lambert({ color: '#C0392B' }));
+    line.rotation.x = -Math.PI / 2; line.position.set(sx * 2.85, 0.01, (LANE + NORTH) / 2 - 15); scene.add(line);
+    const flg = new THREE.PlaneGeometry(FRONT - ARCADE + 0.2, LANE - NORTH + 45); scaleUV(flg, 1, (LANE - NORTH + 45) / 2);
     const fl = new THREE.Mesh(flg, lambert({ map: arcadeFloorTex }));
-    fl.rotation.x = -Math.PI / 2; fl.position.set(sx * (ARCADE + FRONT) / 2, 0.02, LANE / 2 - 30); scene.add(fl);
+    fl.rotation.x = -Math.PI / 2; fl.position.set(sx * (ARCADE + FRONT) / 2, 0.02, (LANE + NORTH) / 2 - 15); scene.add(fl);
   }
   // 地上的白色箭頭
   const arrow = new THREE.Shape();
@@ -510,7 +499,7 @@ function buildWorld(){
   buildBackdrop();
   // 巷子北端的遠景
   const far = new THREE.Mesh(new THREE.PlaneGeometry(40, 30), lambert({ color: '#C9D1D6' }));
-  far.position.set(0, 15, -48); scene.add(far);
+  far.position.set(0, 15, NORTH - 40); scene.add(far);
   built = true;
 }
 
@@ -522,7 +511,7 @@ function buildSide(side, pillars){
   ].sort((a, b) => a.z - b.z);
   // 切成一間一間的店面
   const segs = [];
-  let cursor = -45;
+  let cursor = NORTH - 18;
   items.forEach((it, i) => {
     const prev = i ? (items[i - 1].z + it.z) / 2 : it.z - 4.5;
     const next = i < items.length - 1 ? (it.z + items[i + 1].z) / 2 : it.z + 4.5;
@@ -588,13 +577,13 @@ function buildSide(side, pillars){
       s.z = sg.z; s.doorZ = sg.z + 1.2; s.sx = sx; s.segA = sg.a; s.segB = sg.b;
       // 會發光的招牌：用招牌本身的顏色發光，才不會被洗白
       const glowMat = (tex, k) => lambert({ map: tex, emissive: '#FFFFFF', emissiveMap: tex, emissiveIntensity: k });
-      const bandTex = shopSignTex({ ...sgn, oval: false }, 896, 128);
+      const bandTex = shopSignTex({ ...sgn, oval: false }, 1280, 160);
       const band = new THREE.Mesh(new THREE.PlaneGeometry(Math.min(w * 0.96, 9.5), 1.2), sgn.light ? glowMat(bandTex, 0.55) : lambert({ map: bandTex }));
       band.rotation.y = -sx * Math.PI / 2; band.position.set(sx * (ARCADE - 0.03), 4.15, zc); scene.add(band);
       // 突出的大招牌，面向巷口（走過來時看得到正面）
       const v = sgn.vertical === true ? { text: sgn.lines[0], bg: sgn.bg, fg: sgn.fg } : sgn.vertical;
       if (v){
-        const vm = glowMat(verticalSignTex(v.text, v.bg, v.fg, 128, 384), sgn.light ? 0.6 : 0.25);
+        const vm = glowMat(verticalSignTex(v.text, v.bg, v.fg, 192, 576), sgn.light ? 0.6 : 0.25);
         const vb = new THREE.Mesh(new THREE.BoxGeometry(0.22, 2.4, 0.9), [plain, plain, plain, plain, vm, plain]);
         vb.position.set(sx * (ARCADE - 0.6), 5.2, sg.a + 1.2); scene.add(vb);
       } else if (sgn.round){
@@ -605,7 +594,7 @@ function buildSide(side, pillars){
         const arm = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.07, 0.07), lambert({ color: '#333' })); arm.position.set(sx * (ARCADE - 0.15), 6.0, sg.a + 1.0); scene.add(arm);
       } else {
         const pw = sgn.oval ? 2.6 : 2.4, ph = sgn.oval ? 1.25 : 1.2;
-        const pTex = shopSignTex(sgn, 512, 256, true);
+        const pTex = shopSignTex(sgn, 768, 384, true);
         const ps = new THREE.Mesh(new THREE.PlaneGeometry(pw, ph), lambert({ map: pTex, transparent: !!sgn.oval, emissive: '#FFFFFF', emissiveMap: pTex, emissiveIntensity: sgn.light ? 0.6 : 0.25 }));
         ps.position.set(sx * (ARCADE - 0.9), 5.6, sg.a + 1.0); scene.add(ps);
         const arm = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.08, 0.08), lambert({ color: '#333' }));
@@ -635,7 +624,7 @@ function buildScooters(){
   const spots = [];
   for (const side of ['W', 'E']){
     const sx = sideSign(side);
-    for (let z = -40; z < LANE - 1; z += 0.75){
+    for (let z = NORTH - 16; z < LANE - 1; z += 0.75){
       if (C.SHOPS.some(s => s.side === side && Math.abs(z - s.doorZ) < 2.2)) continue;
       if (inGap(side, z, 1) || Math.random() < 0.55 || (Math.floor(z / 9) % 3 === 0 && Math.random() < 0.8)) continue;
       spots.push({ x: sx * PARK, z: z + rnd(-0.08, 0.08), r: rnd(-0.15, 0.15), c: pick(['#E8E4DA','#3B3B3B','#C9473F','#5C7FA3','#D7C27A','#7E9B74','#F2F2F2','#9AA3AD','#2F4F7F']) });
@@ -790,7 +779,7 @@ function stepVehicles(dt){
       P.x = Math.max(-ROAD, Math.min(ROAD, v.x + dir * (v.hw + 0.35)));
     }
     v.m.position.set(v.x, 0, v.z);
-    if (v.z < P.z - 60 || v.z < -48){ v.m.visible = false; v.dead = true; }
+    if (v.z < P.z - 60 || v.z < NORTH - 30){ v.m.visible = false; v.dead = true; }
   }
   vehicles = vehicles.filter(v => !v.dead);
   const behind = G.phase === 'walk' && vehicles.some(v => v.z > P.z && v.z - P.z < 16);
@@ -799,12 +788,12 @@ function stepVehicles(dt){
 
 /* ---------- 遠處的高樓 ---------- */
 function buildBackdrop(){
-  for (const sx of [-1, 1]) for (let k = 0; k < 9; k++){
+  for (const sx of [-1, 1]) for (let k = 0; k < 7; k++){
     const h = 14 + ((k * 7 + (sx > 0 ? 3 : 0)) % 6) * 3, w = 14, d = 12;
     const geo = new THREE.BoxGeometry(d, h, w);
     scaleUV(geo, 4, Math.round(h / 3.2), sx > 0 ? 2 * 4 - 8 + 4 : 0, 4);
     const m = new THREE.Mesh(geo, facadeMat(WALLS[(k * 3) % WALLS.length]));
-    m.position.set(sx * (24 + (k % 3) * 6), h / 2, -36 + k * 24); scene.add(m);
+    m.position.set(sx * (24 + (k % 3) * 6), h / 2, NORTH - 30 + k * 22); scene.add(m);
   }
 }
 
@@ -841,14 +830,14 @@ function setStatus(s){ $('status').textContent = s; }
 /* ---------- 搖桿與鍵盤 ---------- */
 const joy = { x: 0, y: 0, id: null }, keys = {};
 (function(){
-  const el = $('joy'), knob = $('knob'); const R = 46;
+  const el = $('joy'), knob = $('knob'); let R = 46;
   function setKnob(dx, dy){ knob.style.transform = `translate(${dx}px,${dy}px)`; }
   function move(e){
     const r = el.getBoundingClientRect(); let dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
     const d = Math.hypot(dx, dy); if (d > R){ dx *= R / d; dy *= R / d; }
     setKnob(dx, dy); joy.x = dx / R; joy.y = dy / R;
   }
-  el.addEventListener('pointerdown', (e) => { joy.id = e.pointerId; el.setPointerCapture(e.pointerId); move(e); e.preventDefault(); });
+  el.addEventListener('pointerdown', (e) => { R = el.clientWidth * 0.35; joy.id = e.pointerId; el.setPointerCapture(e.pointerId); move(e); e.preventDefault(); });
   el.addEventListener('pointermove', (e) => { if (e.pointerId === joy.id) move(e); });
   const end = (e) => { if (e.pointerId !== joy.id) return; joy.id = null; joy.x = joy.y = 0; setKnob(0, 0); };
   el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
@@ -987,9 +976,9 @@ function step(dt){
   for (const p of peds){
     if (p.stop > 0){ p.stop -= dt; } else { p.z += p.dir * p.sp * dt; if (Math.random() < dt * 0.05) p.stop = rnd(0.6, 2); }
     p.x = p.x0 + Math.sin(G.now * 1.1 + p.ph) * 0.15;
-    if (Math.abs(p.z - P.z) > 50 || p.z < -42 || p.z > LANE + 1){
+    if (Math.abs(p.z - P.z) > 50 || p.z < NORTH - 15 || p.z > LANE + 1){
       const ahead = Math.random() < 0.8;
-      p.z = Math.min(LANE, Math.max(-40, ahead ? P.z - rnd(18, 45) : P.z + rnd(8, 14)));
+      p.z = Math.min(LANE, Math.max(NORTH - 12, ahead ? P.z - rnd(18, 45) : P.z + rnd(8, 14)));
       p.x0 = rnd(-ROAD + 0.2, ROAD - 0.2); p.dir = Math.random() < 0.5 ? -1 : 1; p.c = pick(SHIRTS);
     }
   }
@@ -1007,7 +996,7 @@ function step(dt){
       if (f < 0.5 && G.now - G.slowHintAt > 6){ G.slowHintAt = G.now; toast(pick(SLOW)); }
       const sp = 5.2 * f * iv.m * dt;
       P.x = Math.min(ROAD, Math.max(-ROAD, P.x + iv.x * sp));
-      P.z = Math.min(LANE + 6, Math.max(-38, P.z + iv.y * sp));
+      P.z = Math.min(LANE + 6, Math.max(NORTH + 1, P.z + iv.y * sp));
       P.rot = Math.atan2(-iv.x, -iv.y);
     }
     if (!G.moved && G.now > 5) $('hint').textContent = '把搖桿往上推，往巷子裡走';
@@ -1065,19 +1054,7 @@ function makeTags(){
   tagBox.innerHTML = '';
   for (const s of C.SHOPS){ const d = document.createElement('div'); d.className = 'tag'; tagBox.appendChild(d); shopTags[s.id] = d; }
   meTag = document.createElement('div'); meTag.className = 'tag me'; meTag.textContent = '你'; tagBox.appendChild(meTag);
-  const mini = $('mini'); mini.querySelectorAll('.s,.me').forEach(e => e.remove());
-  for (const s of C.SHOPS){
-    const d = document.createElement('div'); d.className = 's ' + s.side;
-    d.style.left = (s.side === 'W' ? 38 : 48) + 'px'; d.style.top = (12 + (toZ(s.y) / LANE) * 166) + 'px';
-    d.title = s.name; mini.appendChild(d);
-  }
-  for (const g of GAPS){
-    const d = document.createElement('div'); d.className = 'x';
-    d.style.top = (12 + (g.z / LANE) * 166) + 'px';
-    d.style.left = (g.sides.includes('W') ? 14 : 43) + 'px'; d.style.right = (g.sides.includes('E') ? 14 : 43) + 'px';
-    mini.appendChild(d);
-  }
-  const me = document.createElement('div'); me.className = 'me'; me.id = 'mini-me'; mini.appendChild(me);
+
 }
 const _p = new THREE.Vector3();
 function placeTag(el, x, y, z, html, maxD){
@@ -1140,7 +1117,6 @@ function draw(){
     placeTag(shopTags[s.id], s.sx * (ARCADE - 0.9), 7.0, s.z, `${esc(s.name)}<br><b>排 ${Math.round(s === G.shop && G.phase === 'queue' ? G.ahead + 1 + G.behind : s.q)} 人</b>`, 32);
   }
   if (show) placeTag(meTag, px, 2.25, pz, null, 30); else meTag.style.display = 'none';
-  const mm = $('mini-me'); if (mm) mm.style.top = (12 + Math.min(1, Math.max(0, pz / LANE)) * 166) + 'px', mm.style.left = (43 + px * 3) + 'px';
 }
 
 function hud(){
@@ -1304,9 +1280,9 @@ async function build(){
   if (built) return true;
   const txt = (l) => Array.isArray(l) ? l.map(x => x.t).join('') : (l || '');
   const all = [...C.SHOPS.flatMap(s => { const g = s.sign || {}; return [s.name, ...(g.lines || []).map(txt), g.sub, g.vertical && g.vertical.text, g.round && g.round.text, g.logo && g.logo.text].map(txt); }), ...C.FILLERS.map(f => f.name), ...GAPS.map(g => g.name), '和平東路二段118巷慢'].join('');
-  try{ await Promise.race([Promise.all([document.fonts.load(`900 40px "Noto Sans TC"`, all), document.fonts.load(`700 40px "Noto Sans TC"`, all)]), new Promise(r => setTimeout(r, 3500))]); }catch(e){}
+  try{ await Promise.race([Promise.all([document.fonts.load(`900 40px "Noto Sans TC"`, all), document.fonts.load(`700 40px "Noto Sans TC"`, all)]), new Promise(r => setTimeout(r, 2000))]); }catch(e){}
   try{ buildWorld(); makeTags(); return true; }
-  catch(e){ $('tap').textContent = '這台裝置無法顯示 3D 畫面，請換一支手機或用電腦開啟。'; return false; }
+  catch(e){ $('loading').textContent = '這台裝置無法顯示 3D 畫面，請換一支手機或用電腦開啟。'; return false; }
 }
 // 重新開始一局；paused = 先停在說明畫面
 function start(paused){
@@ -1318,15 +1294,14 @@ function start(paused){
   lastTs = 0; cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
 }
 function begin(){
-  $('intro').hidden = true; G.phase = 'walk';
+  G.phase = 'walk';
   $('hint').hidden = false; $('hint').textContent = '用左下角的搖桿往巷子裡走';
   setControls(true);
 }
 (async function boot(){
   if (!(await build())) return;
-  start(true);
-  const tap = $('tap'); tap.textContent = '點一下畫面，走進 118 巷'; tap.classList.add('ready');
-  $('intro').addEventListener('click', () => { if (G && G.phase === 'intro') begin(); });
+  $('loading').hidden = true;
+  start(false);
 })();
 window.addEventListener('resize', resize);
 window.__lunch118 = { get G(){ return G; }, C, joy };
