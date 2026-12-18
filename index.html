@@ -917,24 +917,26 @@ const joy = { x: 0, y: 0, id: null }, keys = {};
   const end = (e) => { if (e.pointerId !== joy.id) return; joy.id = null; joy.x = joy.y = 0; setKnob(0, 0); };
   el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
   window.addEventListener('keydown', (e) => {
-    keys[e.key] = true;
-    if (e.key.startsWith('Arrow') || e.key === ' ') e.preventDefault();   // 不要捲動頁面
+    keys[e.code] = true;   // 用實體按鍵位置判斷：開著注音輸入法、大寫鎖定也能走
+    const enter = e.code === 'Enter' || e.code === 'NumpadEnter';
+    if (e.code.startsWith('Arrow') || e.code === 'Space') e.preventDefault();   // 不要捲動頁面
     if (!G) return;
-    if (e.key === 'Enter' && G.phase === 'panel' && G.shop && !G.tables){ e.preventDefault(); sheetActions.join(); return; }
+    if (enter && G.phase === 'panel' && G.shop && !G.tables){ e.preventDefault(); sheetActions.join(); return; }
     if (G.phase !== 'walk') return;
-    if (e.key === ' '){ jumpReq = true; }
-    if (e.key === 'Enter'){   // 直接排最近那家
+    if (e.code === 'Space'){ jumpReq = true; }
+    if (enter){   // 直接排最近那家
       e.preventDefault();
       if (G.near){ arriveShop(G.near); sheetActions.join(); }
       else toast('附近沒有店家可以排，再往前走一點', 1600);
     }
   });
-  window.addEventListener('keyup', (e) => { keys[e.key] = false; });
+  window.addEventListener('keyup', (e) => { keys[e.code] = false; });
+  window.addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
 })();
 function inputVec(){
   let x = joy.x, y = joy.y;
-  if (keys.a || keys.A) x -= 1; if (keys.d || keys.D) x += 1;
-  if (keys.w || keys.W) y -= 1; if (keys.s || keys.S) y += 1;
+  if (keys.KeyA) x -= 1; if (keys.KeyD) x += 1;
+  if (keys.KeyW) y -= 1; if (keys.KeyS) y += 1;
   const m = Math.hypot(x, y); if (m > 1){ x /= m; y /= m; }
   return { x, y, m: Math.min(1, m) };
 }
@@ -1073,8 +1075,8 @@ function step(dt){
   if (G.phase !== 'intro') stepVehicles(dt);
 
   if (G.phase === 'walk'){
-    if (keys.ArrowLeft || keys.q || keys.Q) yawGoal = Math.min(YAW_MAX, yawGoal + 1.8 * dt);
-    if (keys.ArrowRight || keys.e || keys.E) yawGoal = Math.max(-YAW_MAX, yawGoal - 1.8 * dt);
+    if (keys.ArrowLeft || keys.KeyQ) yawGoal = Math.min(YAW_MAX, yawGoal + 1.8 * dt);
+    if (keys.ArrowRight || keys.KeyE) yawGoal = Math.max(-YAW_MAX, yawGoal - 1.8 * dt);
     if (keys.ArrowUp) pitchGoal = Math.min(PITCH_MAX, pitchGoal + 1.0 * dt);
     if (keys.ArrowDown) pitchGoal = Math.max(PITCH_MIN, pitchGoal - 1.0 * dt);
     // 跳
